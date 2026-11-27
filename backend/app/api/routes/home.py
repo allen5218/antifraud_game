@@ -17,11 +17,10 @@ from app.exam.badges import list_badges
 from app.exam.config import EXAM_DAILY_LIMIT
 from app.exam.service import daily_used
 from app.game.mascots import displayed_mascot
+from app.inbox.service import unread_count
 from app.models import (
     DailyResult,
     ExamAttempt,
-    FraudType,
-    ScenarioSession,
     UserProperty,
 )
 from app.onboarding.service import starter_tasks, tour_pending
@@ -49,22 +48,8 @@ def home_summary(session: SessionDep, current_user: CurrentUser) -> HomeSummary:
         ).one()
         or 0
     )
-    pending = 0
-    for fraud_type in FraudType:
-        latest = session.exec(
-            select(ScenarioSession)
-            .where(
-                ScenarioSession.user_id == current_user.id,
-                ScenarioSession.pool == "practice",
-                ScenarioSession.fraud_type == fraud_type.value,
-            )
-            .order_by(
-                col(ScenarioSession.created_at).desc(), col(ScenarioSession.id).desc()
-            )
-            .limit(1)
-        ).first()
-        if latest is None or latest.status == "active":
-            pending += 1
+    # 訊息分頁還沒看的訊息（唯讀，不排程也不送達）
+    pending = unread_count(session, current_user.id)
     # 試測帳號：一進來就待填（先檢測）；一般玩家：滿一天又玩過才出現
     survey = survey_state(session, current_user)
     survey_pending = (

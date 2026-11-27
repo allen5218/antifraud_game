@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import yaml  # type: ignore[import-untyped]
+import yaml
 
 SCENARIOS_DIR = Path(__file__).resolve().parents[2] / "content" / "scenarios"
 SCRIPTS_DIR = SCENARIOS_DIR / "scripts"

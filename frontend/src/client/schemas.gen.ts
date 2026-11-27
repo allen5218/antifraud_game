@@ -2996,6 +2996,514 @@ export const HomeSummarySchema = {
     title: 'HomeSummary'
 } as const;
 
+export const InboxActInSchema = {
+    properties: {
+        offer_id: {
+            type: 'string',
+            maxLength: 32,
+            minLength: 1,
+            title: 'Offer Id'
+        }
+    },
+    type: 'object',
+    required: ['offer_id'],
+    title: 'InboxActIn'
+} as const;
+
+export const InboxClueSchema = {
+    properties: {
+        place: {
+            type: 'string',
+            title: 'Place'
+        },
+        text: {
+            type: 'string',
+            title: 'Text'
+        },
+        viewed: {
+            type: 'boolean',
+            title: 'Viewed'
+        }
+    },
+    type: 'object',
+    required: ['place', 'text', 'viewed'],
+    title: 'InboxClue'
+} as const;
+
+export const InboxDetailSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        display_name: {
+            type: 'string',
+            title: 'Display Name'
+        },
+        channel: {
+            type: 'string',
+            title: 'Channel'
+        },
+        status: {
+            type: 'string',
+            title: 'Status'
+        },
+        history: {
+            items: {
+                '$ref': '#/components/schemas/InboxEntry'
+            },
+            type: 'array',
+            title: 'History'
+        },
+        offers: {
+            items: {
+                '$ref': '#/components/schemas/InboxOfferPublic'
+            },
+            type: 'array',
+            title: 'Offers'
+        },
+        turns_left: {
+            type: 'integer',
+            title: 'Turns Left'
+        },
+        can_reply: {
+            type: 'boolean',
+            title: 'Can Reply'
+        },
+        phone_places: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Phone Places'
+        },
+        ask_them_label: {
+            type: 'string',
+            title: 'Ask Them Label'
+        },
+        places_viewed: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Places Viewed'
+        },
+        result: {
+            anyOf: [
+                {
+                    '$ref': '#/components/schemas/InboxResult'
+                },
+                {
+                    type: 'null'
+                }
+            ]
+        }
+    },
+    type: 'object',
+    required: ['id', 'display_name', 'channel', 'status', 'history', 'offers', 'turns_left', 'can_reply', 'phone_places', 'ask_them_label', 'places_viewed'],
+    title: 'InboxDetail'
+} as const;
+
+export const InboxEntrySchema = {
+    properties: {
+        role: {
+            type: 'string',
+            enum: ['npc', 'player', 'action'],
+            title: 'Role'
+        },
+        messages: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Messages',
+            default: []
+        },
+        text: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Text'
+        },
+        label: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Label'
+        },
+        at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'At'
+        }
+    },
+    type: 'object',
+    required: ['role'],
+    title: 'InboxEntry'
+} as const;
+
+export const InboxGainSchema = {
+    properties: {
+        amount: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'string',
+                    pattern: '^-?[0-9]+$'
+                }
+            ],
+            title: 'Amount'
+        },
+        note: {
+            type: 'string',
+            title: 'Note'
+        }
+    },
+    type: 'object',
+    required: ['amount', 'note'],
+    title: 'InboxGain'
+} as const;
+
+export const InboxItemSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        display_name: {
+            type: 'string',
+            title: 'Display Name'
+        },
+        channel: {
+            type: 'string',
+            title: 'Channel'
+        },
+        status: {
+            type: 'string',
+            title: 'Status'
+        },
+        preview: {
+            type: 'string',
+            title: 'Preview'
+        },
+        last_at: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Last At'
+        },
+        unread: {
+            type: 'boolean',
+            title: 'Unread'
+        },
+        outcome: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Outcome'
+        },
+        correct: {
+            anyOf: [
+                {
+                    type: 'boolean'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Correct'
+        }
+    },
+    type: 'object',
+    required: ['id', 'display_name', 'channel', 'status', 'preview', 'last_at', 'unread'],
+    title: 'InboxItem'
+} as const;
+
+export const InboxListSchema = {
+    properties: {
+        items: {
+            items: {
+                '$ref': '#/components/schemas/InboxItem'
+            },
+            type: 'array',
+            title: 'Items'
+        },
+        unread: {
+            type: 'integer',
+            title: 'Unread'
+        },
+        push_available: {
+            type: 'boolean',
+            title: 'Push Available'
+        }
+    },
+    type: 'object',
+    required: ['items', 'unread', 'push_available'],
+    title: 'InboxList'
+} as const;
+
+export const InboxMessageInSchema = {
+    properties: {
+        text: {
+            type: 'string',
+            maxLength: 400,
+            minLength: 1,
+            title: 'Text'
+        }
+    },
+    type: 'object',
+    required: ['text'],
+    title: 'InboxMessageIn'
+} as const;
+
+export const InboxOfferPublicSchema = {
+    properties: {
+        id: {
+            type: 'string',
+            title: 'Id'
+        },
+        label: {
+            type: 'string',
+            title: 'Label'
+        }
+    },
+    type: 'object',
+    required: ['id', 'label'],
+    title: 'InboxOfferPublic'
+} as const;
+
+export const InboxPhoneViewSchema = {
+    properties: {
+        place: {
+            type: 'string',
+            title: 'Place'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        text: {
+            type: 'string',
+            title: 'Text'
+        }
+    },
+    type: 'object',
+    required: ['place', 'title', 'text'],
+    title: 'InboxPhoneView'
+} as const;
+
+export const InboxResultSchema = {
+    properties: {
+        role: {
+            type: 'string',
+            enum: ['scam', 'legit'],
+            title: 'Role'
+        },
+        outcome: {
+            type: 'string',
+            title: 'Outcome'
+        },
+        correct: {
+            type: 'boolean',
+            title: 'Correct'
+        },
+        close_reason: {
+            type: 'string',
+            title: 'Close Reason'
+        },
+        title: {
+            type: 'string',
+            title: 'Title'
+        },
+        fraud_type: {
+            type: 'string',
+            title: 'Fraud Type'
+        },
+        reasons: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Reasons'
+        },
+        tactics: {
+            items: {
+                '$ref': '#/components/schemas/InboxTactic'
+            },
+            type: 'array',
+            title: 'Tactics'
+        },
+        clues: {
+            items: {
+                '$ref': '#/components/schemas/InboxClue'
+            },
+            type: 'array',
+            title: 'Clues'
+        },
+        lost_cash: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'string',
+                    pattern: '^-?[0-9]+$'
+                }
+            ],
+            title: 'Lost Cash'
+        },
+        lost_properties: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Lost Properties'
+        },
+        recovered_cash: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'string',
+                    pattern: '^-?[0-9]+$'
+                }
+            ],
+            title: 'Recovered Cash'
+        },
+        recovered_properties: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Recovered Properties'
+        },
+        could_recover: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'string',
+                    pattern: '^-?[0-9]+$'
+                }
+            ],
+            title: 'Could Recover'
+        },
+        gains: {
+            items: {
+                '$ref': '#/components/schemas/InboxGain'
+            },
+            type: 'array',
+            title: 'Gains'
+        },
+        missed_benefit: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Missed Benefit'
+        },
+        xp: {
+            type: 'integer',
+            title: 'Xp'
+        }
+    },
+    type: 'object',
+    required: ['role', 'outcome', 'correct', 'close_reason', 'title', 'fraud_type', 'reasons', 'tactics', 'clues', 'lost_cash', 'lost_properties', 'recovered_cash', 'recovered_properties', 'could_recover', 'gains', 'missed_benefit', 'xp'],
+    title: 'InboxResult'
+} as const;
+
+export const InboxTacticSchema = {
+    properties: {
+        tag: {
+            type: 'string',
+            title: 'Tag'
+        },
+        label: {
+            type: 'string',
+            title: 'Label'
+        }
+    },
+    type: 'object',
+    required: ['tag', 'label'],
+    title: 'InboxTactic'
+} as const;
+
+export const InboxTriggerInSchema = {
+    properties: {
+        role: {
+            anyOf: [
+                {
+                    type: 'string',
+                    enum: ['scam', 'legit']
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Role'
+        },
+        script_key: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Script Key'
+        }
+    },
+    type: 'object',
+    title: 'InboxTriggerIn'
+} as const;
+
+export const InboxUnreadSchema = {
+    properties: {
+        unread: {
+            type: 'integer',
+            title: 'Unread'
+        }
+    },
+    type: 'object',
+    required: ['unread'],
+    title: 'InboxUnread'
+} as const;
+
 export const ItemCreateSchema = {
     properties: {
         title: {
@@ -4604,6 +5112,74 @@ export const PropertyTierPublicSchema = {
     type: 'object',
     required: ['id', 'name', 'svg_key', 'price', 'daily_income', 'unlock_level'],
     title: 'PropertyTierPublic'
+} as const;
+
+export const PushKeySchema = {
+    properties: {
+        public_key: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Public Key'
+        }
+    },
+    type: 'object',
+    required: ['public_key'],
+    title: 'PushKey'
+} as const;
+
+export const PushKeysSchema = {
+    properties: {
+        p256dh: {
+            type: 'string',
+            maxLength: 255,
+            title: 'P256Dh'
+        },
+        auth: {
+            type: 'string',
+            maxLength: 255,
+            title: 'Auth'
+        }
+    },
+    type: 'object',
+    required: ['p256dh', 'auth'],
+    title: 'PushKeys'
+} as const;
+
+export const PushSubscribeInSchema = {
+    properties: {
+        endpoint: {
+            type: 'string',
+            maxLength: 2048,
+            minLength: 10,
+            title: 'Endpoint'
+        },
+        keys: {
+            '$ref': '#/components/schemas/PushKeys'
+        }
+    },
+    type: 'object',
+    required: ['endpoint', 'keys'],
+    title: 'PushSubscribeIn'
+} as const;
+
+export const PushUnsubscribeInSchema = {
+    properties: {
+        endpoint: {
+            type: 'string',
+            maxLength: 2048,
+            minLength: 10,
+            title: 'Endpoint'
+        }
+    },
+    type: 'object',
+    required: ['endpoint'],
+    title: 'PushUnsubscribeIn'
 } as const;
 
 export const QuizAnswerRequestSchema = {
