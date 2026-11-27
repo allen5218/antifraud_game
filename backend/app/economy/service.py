@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import uuid
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 
-from sqlmodel import Session
+from sqlmodel import Session, col, select
 
 from app.models import PropertyTier, User, UserProperty
 
@@ -134,3 +136,115 @@ def liquidate(
     if was_pending and user.cash >= 0:
         user.bankruptcy_count += 1
     return total
+
+
+# ── 玩家財產：訊息事件（app/inbox/）讀取與轉走 ─────────────────────────
+#
+# 最小版本：接到現有的 User.cash 與 UserProperty。放置經營重做時要對齊這組介面
+# （起始住處、產業清單換掉後，asset_snapshot／take_property 的回傳形狀不變就好）。
+
+
+@dataclass(frozen=True)
+class PropertyHolding:
+    id: uuid.UUID
+    tier_id: int
+    name: str
+    value: int
+    daily_income: int
+    # 起始住處：遊戲不會因為被騙而沒地方住，這一間不會被拿走、也不能賣
+    protected: bool
+
+
+@dataclass(frozen=True)
+class AssetSnapshot:
+    """玩家財產的唯讀快照（像大富翁：只有現金與房產，不含平台上其他資訊）。"""
+
+    cash: int
+    properties: tuple[PropertyHolding, ...]
+
+    @property
+    def net_worth(self) -> int:
+        return self.cash + sum(p.value for p in self.properties)
+
+    def holding(self, property_id: uuid.UUID) -> PropertyHolding | None:
+        return next((p for p in self.properties if p.id == property_id), None)
+
+
+def _home_id(owned: list[UserProperty], tiers: dict[int, PropertyTier]) -> uuid.UUID:
+    """起始住處＝最便宜、最早買的那一間。"""
+    return min(
+        owned,
+        key=lambda p: (
+            tiers[p.tier_id].price if p.tier_id in tiers else 0,
+            _aware(p.purchased_at),
+        ),
+    ).id
+
+
+def asset_snapshot(session: Session, user: User) -> AssetSnapshot:
+    owned = list(
+        session.exec(
+            select(UserProperty).where(
+                UserProperty.user_id == user.id,
+                col(UserProperty.sold_at).is_(None),
+            )
+        ).all()
+    )
+    tiers = {t.id: t for t in session.exec(select(PropertyTier)).all()}
+    home = _home_id(owned, tiers) if owned else None
+    holdings = tuple(
+        PropertyHolding(
+            id=p.id,
+            tier_id=p.tier_id,
+            name=tiers[p.tier_id].name if p.tier_id in tiers else "房子",
+            value=tiers[p.tier_id].price if p.tier_id in tiers else 0,
+            daily_income=tiers[p.tier_id].daily_income if p.tier_id in tiers else 0,
+            protected=p.id == home,
+        )
+        for p in sorted(owned, key=lambda p: (-p.tier_id, _aware(p.purchased_at)))
+    )
+    return AssetSnapshot(cash=max(0, user.cash), properties=holdings)
+
+
+def take_cash(user: User, amount: int, *, reason: str) -> int:
+    """從玩家身上拿走現金（被騙、付款）。最多拿到 0 為止，回傳實際拿走多少。
+
+    呼叫端要先 lock_user。
+    """
+    taken = max(0, min(amount, user.cash))
+    if taken:
+        adjust_cash(user, -taken, reason=reason)
+    return taken
+
+
+def take_property(
+    session: Session,
+    user: User,
+    property_id: uuid.UUID,
+    *,
+    reason: str,  # noqa: ARG001
+    now: datetime | None = None,
+) -> PropertyHolding | None:
+    """把一間房產轉走（過戶給對方、賣掉）。起始住處與不是自己的房子不動，回傳 None。"""
+    snapshot = asset_snapshot(session, user)
+    holding = snapshot.holding(property_id)
+    if holding is None or holding.protected:
+        return None
+    prop = session.get(UserProperty, property_id)
+    if prop is None:
+        return None
+    prop.sold_at = now or datetime.now(timezone.utc)
+    prop.sold_price = 0
+    session.add(prop)
+    return holding
+
+
+def restore_property(session: Session, user: User, property_id: uuid.UUID) -> bool:
+    """165 及時凍結：把剛轉走的房產還給玩家。"""
+    prop = session.get(UserProperty, property_id)
+    if prop is None or prop.user_id != user.id or prop.sold_at is None:
+        return False
+    prop.sold_at = None
+    prop.sold_price = None
+    session.add(prop)
+    return True

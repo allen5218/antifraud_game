@@ -1106,6 +1106,8 @@ class ClassAssignment(SQLModel, table=True):
 
 
 # Register progression tables into SQLModel metadata
+# 訊息分頁（新版情境對抗）的資料表
+from app.inbox.models import InboxEvent, PushSubscription  # noqa: E402, F401
 from app.progression.models import (  # noqa: E402, F401
     CollectionGrowth,
     CompetitionEntry,
