@@ -121,8 +121,8 @@ async function renderScene(entry = "/") {
   })
   const scenarios = createRoute({
     getParentRoute: () => rootRoute,
-    path: "/scenarios",
-    component: () => <p>進了情境對抗</p>,
+    path: "/messages",
+    component: () => <p>進了訊息</p>,
   })
   const pretest = createRoute({
     getParentRoute: () => rootRoute,
@@ -156,20 +156,20 @@ test("每件可點的家具都有滑鼠提示，寫出是什麼與狀態", async
   await renderScene()
   const phone = await screen.findByTestId("hotspot-phone")
   expect(phone.querySelector("[role=tooltip]")?.textContent).toBe(
-    "手機・情境對抗：還有 2 人沒聊",
+    "手機・訊息：2 則沒看",
   )
   const mascot = screen.getByTestId("hotspot-mascot")
   expect(mascot.querySelector("[role=tooltip]")?.textContent).toContain(
     "吉祥物",
   )
   // 名稱仍是原本的短名字，不會被提示文字蓋掉
-  expect(phone.getAttribute("aria-label")).toBe("情境對抗")
+  expect(phone.getAttribute("aria-label")).toBe("訊息")
 })
 
 test("家具旁常駐模式名稱，手機也看得到", async () => {
   await renderScene()
   const expected = {
-    phone: "情境對抗",
+    phone: "訊息",
     tv: "滑卡訓練",
     letters: "訊息判讀",
     calendar: "每日訓練",
@@ -184,11 +184,11 @@ test("家具旁常駐模式名稱，手機也看得到", async () => {
   }
 })
 
-test("點手機導到情境對抗", async () => {
+test("點手機導到訊息", async () => {
   current = summary({ inbox_pending: 2 })
   await renderScene()
   fireEvent.click(await screen.findByTestId("hotspot-phone"))
-  expect(await screen.findByText("進了情境對抗")).toBeTruthy()
+  expect(await screen.findByText("進了訊息")).toBeTruthy()
 })
 
 test("選單打開列出五項、排行榜和我的徽章", async () => {
@@ -196,7 +196,7 @@ test("選單打開列出五項、排行榜和我的徽章", async () => {
   await screen.findByText("本輪加強：投資詐騙。先去練練看，做完就有錢。")
   fireEvent.click(screen.getByTestId("room-menu"))
   for (const label of [
-    "情境對抗",
+    "訊息",
     "滑卡訓練",
     "訊息判讀",
     "每日訓練",

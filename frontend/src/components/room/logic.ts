@@ -22,7 +22,7 @@ export type MenuTo =
   | "/"
   | "/room"
   | "/learn"
-  | "/scenarios"
+  | "/messages"
   | "/quick/swipe"
   | "/quick/quiz"
   | "/daily"
@@ -260,11 +260,10 @@ export function menuItems(s: HomeSummary): MenuItem[] {
     },
     {
       id: "phone",
-      label: "情境對抗",
-      status:
-        s.inbox_pending > 0 ? `還有 ${s.inbox_pending} 人沒聊` : "都聊完了",
+      label: "訊息",
+      status: s.inbox_pending > 0 ? `${s.inbox_pending} 則沒看` : "都看過了",
       done: s.inbox_pending === 0,
-      to: "/scenarios",
+      to: "/messages",
     },
     {
       id: "tv",

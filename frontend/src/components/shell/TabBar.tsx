@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router"
-import { useHomeSummary } from "@/hooks/useHomeSummary"
+import { useInboxUnread } from "@/hooks/useInbox"
 import { cn } from "@/lib/utils"
 import { isTabActive, TABS } from "./tabs"
 
@@ -14,8 +14,10 @@ export function showsTabBar(pathname: string): boolean {
  */
 export function TabBar() {
   const { pathname } = useLocation()
-  const { data } = useHomeSummary()
-  if (!showsTabBar(pathname)) return null
+  const shown = showsTabBar(pathname)
+  // 每分鐘問一次，送達時間到的訊息就會出現紅點
+  const { data } = useInboxUnread(shown)
+  if (!shown) return null
   return (
     <nav
       aria-label="分頁"
@@ -24,7 +26,7 @@ export function TabBar() {
       {TABS.map((t) => {
         const active = isTabActive(pathname, t.to)
         const Icon = t.icon
-        const badge = t.to === "/scenarios" ? (data?.inbox_pending ?? 0) : 0
+        const badge = t.to === "/messages" ? (data?.unread ?? 0) : 0
         return (
           <Link
             key={t.to}

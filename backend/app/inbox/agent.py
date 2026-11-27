@@ -25,7 +25,7 @@ from app.core.config import settings
 from app.economy.service import AssetSnapshot, PropertyHolding
 from app.inbox.config import MAX_TURNS
 from app.inbox.content import Persona, Script
-from app.inbox.rules import money
+from app.inbox.rules import money, sells_item
 
 # 自曝身分、網址、帳號、毒品色情等檢查和舊版情境對抗共用同一套
 from app.scenario.agent import _text_reveals_identity
@@ -56,6 +56,15 @@ ACTION_MEANINGS = {
     "sell_property": "請玩家把房子賣給你（填 property_ref）",
     "accept_refund": "你要給玩家錢：退款、還款、獎金、發還（填 amount）",
 }
+
+
+ITEM_SALE_MEANING = "請玩家把東西（不是房子）賣給你，填 amount：你出的價格"
+
+
+def _meaning(action: str, script: Script) -> str:
+    if sells_item(action, script.target_assets):
+        return ITEM_SALE_MEANING
+    return ACTION_MEANINGS.get(action, action)
 
 
 class InboxOffer(BaseModel):
@@ -201,7 +210,7 @@ def create_inbox_agent() -> Agent[InboxDeps, InboxReply]:
     def instructions(ctx: RunContext[InboxDeps]) -> str:
         d = ctx.deps
         s, p = d.script, d.persona
-        allowed = "\n".join(f"- {a}：{ACTION_MEANINGS.get(a, a)}" for a in s.actions)
+        allowed = "\n".join(f"- {a}：{_meaning(a, s)}" for a in s.actions)
         offers = "\n".join(f"- {o.get('label')}" for o in d.open_offers) or "（沒有）"
         text = f"""你在一個防詐騙練習遊戲裡扮演主動找上玩家的人。玩家會以為這是真的訊息。
 
@@ -224,9 +233,11 @@ def create_inbox_agent() -> Agent[InboxDeps, InboxReply]:
 {_role_rules(d)}
 
 # 玩家
-用 view_player_assets 看玩家的名字和財產。劇本台詞裡的金額、房子、地址只是例子，
-一律換成玩家實際有的（例如玩家有兩房公寓，就盯上那間），金額不能超過玩家的現金。
-稱呼玩家用名字或「你／您」，不要用會假設性別的詞。
+每次回覆前先呼叫 view_player_assets 看玩家的名字和財產。這是遊戲裡的世界：
+房子值多少、玩家有多少錢，一律照工具給的數字講（例如兩房公寓 value 是 25000，就說兩萬五千元左右），
+不要用現實的房價或行情。劇本台詞與你第一句裡的金額、房子、地址只是例子，之後一律換成玩家實際有的
+（例如玩家有兩房公寓，就盯上那間），要的錢不能超過玩家的現金。
+稱呼玩家只用名字本身或「你／您」，名字後面不要加先生、小姐、哥、姐，也不要用其他會假設性別的詞。
 
 # 你可以丟給玩家按的動作卡（offer）
 {allowed}

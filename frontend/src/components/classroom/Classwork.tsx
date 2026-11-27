@@ -16,12 +16,12 @@ type Target =
   | "/pretest"
   | "/quick/swipe"
   | "/quick/quiz"
-  | "/scenarios"
+  | "/messages"
 
 const PRACTICE_TARGETS: [string, Target][] = [
   ["滑卡", "/quick/swipe"],
   ["訊息判讀", "/quick/quiz"],
-  ["情境對抗", "/scenarios"],
+  ["情境對抗", "/messages"],
 ]
 
 /** 「去做」連到哪裡；練習量連到第一個還沒練滿的那一種 */

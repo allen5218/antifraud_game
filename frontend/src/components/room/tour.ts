@@ -50,8 +50,8 @@ const ROOM_STEPS: TourStep[] = [
   },
   {
     target: "phone",
-    title: "手機：情境對抗",
-    text: "和 AI 扮演的角色聊天，對方可能是詐騙，也可能是正常人。聊完由你判斷。",
+    title: "手機：訊息",
+    text: "隨時會有人傳訊息找你，可能是詐騙，也可能是真的。要不要照做由你決定。",
   },
   {
     target: "calendar",

@@ -23,7 +23,12 @@ from app.inbox.config import (
     SCAM_RATIO,
 )
 from app.inbox.content import AFTER_REPORT_SCRIPTS, Persona, Script
-from app.inbox.rules import GIVE_AWAY_PROPERTY, PAY_ACTIONS, PROPERTY_ACTIONS
+from app.inbox.rules import (
+    GIVE_AWAY_PROPERTY,
+    PAY_ACTIONS,
+    PROPERTY_ACTIONS,
+    sells_item,
+)
 
 
 def plan_times(rng: random.Random, now: datetime, day: date) -> list[datetime]:
@@ -57,6 +62,8 @@ def feasible(script: Script, snapshot: AssetSnapshot) -> bool:
         if action in PAY_ACTIONS:
             if snapshot.cash > 0:
                 return True
+        elif sells_item(action, script.target_assets):
+            return True
         elif action in GIVE_AWAY_PROPERTY:
             if any(not p.protected for p in snapshot.properties):
                 return True

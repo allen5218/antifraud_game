@@ -306,6 +306,7 @@ def add_npc_reply(
             property_id=deps.property_id(reply.offer.property_ref),
             allowed=script.actions,
             snapshot=asset_snapshot(session, user),
+            item_sale=rules.sells_item(reply.offer.action, script.target_assets),
         )
         if offer is not None:
             offers = [o for o in offers if o.get("action") != offer.action]

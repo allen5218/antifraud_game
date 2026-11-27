@@ -317,7 +317,9 @@ def test_after_report_script_needs_a_report_first() -> None:
 
 def test_property_only_scripts_skipped_without_spare_house() -> None:
     sale_only = [
-        s for s in load_scripts().values() if set(s.actions) == {"sell_property"}
+        s
+        for s in load_scripts().values()
+        if set(s.actions) == {"sell_property"} and "property" in s.target_assets
     ]
     assert sale_only
     assert all(not schedule.feasible(s, POOR) for s in sale_only)
@@ -330,3 +332,26 @@ def test_every_script_and_persona_parses() -> None:
     for s in scripts.values():
         assert s.opening and s.actions and s.reasons, s.key
         assert all(rules.split_clue(c)[1] for c in s.clues), s.key
+
+
+def test_selling_an_item_is_not_selling_a_house() -> None:
+    assert rules.sells_item("sell_property", ("account",))
+    assert not rules.sells_item("sell_property", ("property",))
+    o = rules.normalize_offer(
+        "sell_property",
+        amount=1500,
+        property_id=None,
+        allowed=ALL,
+        snapshot=POOR,
+        item_sale=True,
+    )
+    assert o is not None and o.property_id is None
+    assert o.label == "把東西賣給對方，收 1,500 元"
+    effect = rules.action_effect("legit", o, POOR, "fake-sale")
+    assert effect.take_property is None and effect.deal
+    assert rules.realize_gain(effect.gain or {}, random.Random(1))[0] == 1500
+
+
+def test_item_sale_scripts_feasible_without_spare_house() -> None:
+    script = load_scripts()["legit-fake-sale-003"]
+    assert schedule.feasible(script, POOR)

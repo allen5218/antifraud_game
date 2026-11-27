@@ -32,6 +32,8 @@ function Shell() {
   // 房間鋪滿整個畫面：一般模式在 /room（分頁「經營」）；年長者介面做好前，年長者的首頁也是房間
   const isRoom = pathname === "/room" || (pathname === "/" && elder)
   const tabs = !elder && showsTabBar(pathname)
+  // 聊天畫面自己有頂欄（返回、打 165、封鎖），鋪滿不留內距
+  const isChat = pathname.startsWith("/messages/")
   return (
     // 桌機左側 NavRail；手機在四個分頁的頁面有底部分頁（年長者沒有）。
     // 首頁與房間不加頂欄；其他頁用頁首的「回首頁」。
@@ -50,12 +52,12 @@ function Shell() {
     >
       <NavRail />
       <div className="flex min-w-0 flex-1 flex-col">
-        {!isRoom && pathname !== "/" && (
+        {!isRoom && !isChat && pathname !== "/" && (
           <PageHeader title={pageTitle(pathname)} />
         )}
         <main
           className={
-            isRoom
+            isRoom || isChat
               ? "flex-1 overflow-y-auto"
               : "flex-1 overflow-y-auto p-4 md:p-6"
           }

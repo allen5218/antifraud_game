@@ -79,6 +79,11 @@ CLOSE_BLOCK = "block"
 CLOSE_EXPIRE = "expire"
 
 
+def sells_item(action: str, target_assets: tuple[str, ...]) -> bool:
+    """`sell_property` 在劇本沒盯上房產時是賣東西（二手物、票），不是賣房子。"""
+    return action == "sell_property" and "property" not in target_assets
+
+
 def money(amount: int) -> str:
     return f"{amount:,}"
 
@@ -97,7 +102,11 @@ def card_label(action: str, amount: int | None, property_name: str | None) -> st
         "add_friend": "加對方給的帳號",
         "buy_product": f"付 {amt}向對方買",
         "rent_out": f"把{house}租給對方",
-        "sell_property": f"把{house}賣給對方",
+        "sell_property": (
+            f"把東西賣給對方，收 {amt}"
+            if property_name is None
+            else f"把{house}賣給對方"
+        ),
         "accept_refund": f"收下對方給的 {amt}",
     }[action]
 
@@ -149,6 +158,7 @@ def normalize_offer(
     allowed: tuple[str, ...] | frozenset[str],
     snapshot: AssetSnapshot,
     offer_id: str | None = None,
+    item_sale: bool = False,
 ) -> Offer | None:
     """把 AI 提的要求整理成合法的動作卡；不合法回 None（不顯示）。
 
@@ -168,7 +178,7 @@ def normalize_offer(
         asked = amount if amount and amount > 0 else None
         value = asked or max(1, math.floor(snapshot.cash * DEFAULT_ASK_RATIO))
         value = max(1, min(value, snapshot.cash))
-    elif action == "accept_refund":
+    elif action == "accept_refund" or (action == "sell_property" and item_sale):
         cap = max(REFUND_CAP_MIN, math.floor(snapshot.net_worth * REFUND_CAP_RATIO))
         value = amount if amount and amount > 0 else REFUND_DEFAULT
         value = max(1, min(value, cap))
@@ -231,6 +241,10 @@ def action_effect(
         return ActionEffect(
             take_cash=paid, deal=True, gain={"kind": "invest", "paid": paid}
         )
+    if offer.action == "sell_property" and offer.property_id is None:
+        return ActionEffect(
+            deal=True, gain={"kind": "item_sale", "amount": offer.amount or 0}
+        )
     if offer.action == "sell_property" and holding and not holding.protected:
         return ActionEffect(
             take_property=holding.id,
@@ -274,6 +288,9 @@ def realize_gain(gain: dict[str, Any], rng: random.Random) -> tuple[int, str]:
     if kind == "rent":
         rent = max(RENT_MIN, int(gain.get("daily_income", 0)) * RENT_DAYS)
         return rent, f"「{gain.get('name', '房子')}」租出去，收到房租 {money(rent)} 元"
+    if kind == "item_sale":
+        amount = int(gain.get("amount", 0))
+        return amount, f"東西賣掉了，收到 {money(amount)} 元"
     if kind == "refund":
         amount = int(gain.get("amount", 0))
         return amount, f"收到對方給的 {money(amount)} 元"

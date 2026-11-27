@@ -21,13 +21,15 @@ from py_vapid import Vapid01  # type: ignore[import-untyped]
 from pywebpush import WebPushException, webpush  # type: ignore[import-untyped]
 from sqlmodel import Session, select
 
-from app.core.config import settings
 from app.inbox.models import PushSubscription
 
 logger = logging.getLogger(__name__)
 
 
 def push_enabled() -> bool:
+    # 設定在用到時才讀：產生金鑰（--gen-keys）不需要整套環境變數
+    from app.core.config import settings
+
     return bool(settings.VAPID_PUBLIC_KEY and settings.VAPID_PRIVATE_KEY)
 
 
@@ -82,6 +84,8 @@ def send_to_user(
     tag: str,
 ) -> int:
     """送到這位玩家的每台裝置。過期的訂閱（404／410）順便刪掉。回傳送成功幾台。"""
+    from app.core.config import settings
+
     if not push_enabled():
         return 0
     payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag})
