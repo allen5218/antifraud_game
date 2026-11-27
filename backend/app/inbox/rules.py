@@ -272,18 +272,18 @@ def realize_gain(gain: dict[str, Any], rng: random.Random) -> tuple[int, str]:
     kind = gain.get("kind")
     if kind == "deal":
         paid = int(gain.get("paid", 0))
-        back = math.floor(paid * (1 + DEAL_GAIN))
+        back = round(paid * (1 + DEAL_GAIN))
         return back, f"付出去的 {money(paid)} 元換到價值 {money(back)} 元的東西"
     if kind == "invest":
         paid = int(gain.get("paid", 0))
         rate = rng.uniform(*INVEST_RETURN)
-        back = max(0, math.floor(paid * (1 + rate)))
+        back = max(0, round(paid * (1 + rate)))
         pct = round(abs(rate) * 100)
         trend = f"漲了 {pct}%" if rate >= 0 else f"跌了 {pct}%"
         return back, f"投資的 {money(paid)} 元之後{trend}，現在值 {money(back)} 元"
     if kind == "sale":
         value = int(gain.get("value", 0))
-        price = math.floor(value * (1 + SELL_PREMIUM))
+        price = round(value * (1 + SELL_PREMIUM))
         return price, f"「{gain.get('name', '房子')}」用合理價格 {money(price)} 元賣出"
     if kind == "rent":
         rent = max(RENT_MIN, int(gain.get("daily_income", 0)) * RENT_DAYS)
@@ -320,7 +320,7 @@ def recover(losses: list[dict[str, Any]], reported_at: datetime) -> Recovery:
             if elapsed <= PROPERTY_FREEZE and loss.get("property_id"):
                 result.property_ids.append(str(loss["property_id"]))
             continue
-        result.cash += math.floor(int(loss.get("amount", 0)) * recovery_rate(elapsed))
+        result.cash += round(int(loss.get("amount", 0)) * recovery_rate(elapsed))
     return result
 
 

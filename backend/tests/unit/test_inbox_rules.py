@@ -355,3 +355,10 @@ def test_selling_an_item_is_not_selling_a_house() -> None:
 def test_item_sale_scripts_feasible_without_spare_house() -> None:
     script = load_scripts()["legit-fake-sale-003"]
     assert schedule.feasible(script, POOR)
+
+
+def test_amounts_are_rounded_not_truncated() -> None:
+    assert (
+        rules.realize_gain({"kind": "sale", "value": 25000}, random.Random(1))[0]
+        == 28750
+    )

@@ -178,11 +178,13 @@ export function ChatView({ detail }: { detail: InboxDetail }) {
   const submit = () => {
     const trimmed = text.trim()
     if (!trimmed || busy || !detail.can_reply) return
-    send.mutate(trimmed, { onSuccess: () => setText("") })
+    setText("")
+    send.mutate(trimmed, { onError: () => setText(trimmed) })
   }
   const confirm = () => {
     if (!pending) return
-    if (pending.kind === "offer") act.mutate(pending.id)
+    if (pending.kind === "offer")
+      act.mutate({ id: pending.id, label: pending.label })
     else close.mutate(pending.kind)
     setPending(null)
   }
