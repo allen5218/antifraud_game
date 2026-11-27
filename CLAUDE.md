@@ -125,6 +125,19 @@ pre-commit 有 `generate-frontend-sdk` hook，當 `backend/` 變更時會自動�
 對話歷史存在 `ScenarioSession.conversation_history`（JSON list），`role` 為 `"npc"` / `"player"`。
 設定集中在 `backend/app/scenario/config.py`：`MAX_TURNS=10`、`SCENARIO_DAILY_LIMIT_PER_TYPE=3`（練習重點那一類 `SCENARIO_DAILY_LIMIT_FOCUS=5`）、`SCAM_RATIO=0.5`。
 
+舊的練習情境（收件匣、每日上限）已由下面的「訊息分頁」取代：前端 `/scenarios` 轉到 `/messages`，後端 `/scenario/inbox|new|judge` 前端不再呼叫；`ScenarioSession` 與 `/scenario/{id}`、`/message` 留給檢測的情境關。
+
+### 訊息分頁（2026-11 改版）— agent 找上門，結果看玩家按的動作卡
+
+`backend/app/inbox/`（路由 `api/routes/inbox.py`，前端 `components/inbox/`、`/messages`、`/messages/$eventId`）。
+- **內容**：`backend/content/scenarios/` 的劇本 150、人格 20（格式見該資料夾 README），程式第一次用到才讀（`inbox/content.py`）。劇本與人格各自隨機抽。
+- **排程**（`schedule.py`，純函式）：每位玩家一天 1～3 則（台灣日期），第一則在開始玩之後幾分鐘內，詐騙與正當看最近 20 則平衡成各半；練習重點那一類比較常出、年長者只出 `elder_ok`、`legit-other-011` 要報過案才出。玩家打開訊息分頁或分頁紅點每分鐘輪詢（`GET /inbox/unread`）時補排程、送達、結束閒置（`service.housekeeping`）。
+- **AI**（`inbox/agent.py`）：Gemini 拿劇本、人格、玩家名字，財產用工具函式 `view_player_assets` 唯讀（只有現金與房產，房產用 P1、P2 代號）。AI 只能在 `offer` 填劇本允許的動作與金額、房產代號，**卡片文字由程式產生**（`rules.card_label`），兩種角色同一種格式。
+- **規則層**（`rules.py`，純函式、免 DB 測試）：真相是劇本的 `role`。流出（付錢、交房、給驗證碼或卡片）按下就發生；流入（退款、房租、成交價、投資漲跌）**等對話結束才入帳**，否則看現金變化就知道答案。按成交卡不會馬上揭曉；結束只有打 165、封鎖、閒置（沒動過 24 小時、聊過後 2 小時）。165 追回看被騙後多久報（10 分鐘八成、30 分鐘五成、2 小時兩成），房子 30 分鐘內可擋下過戶。起始住處（最便宜、最早買的那間）不會被拿走。`sell_property` 在劇本沒盯上房產時是賣東西。
+- **結算**：詐騙什麼都沒按算對（不理也算對），正當成交才算對；看過才寫 `practice_answer`（`mode="scenario"`，`other` 類不寫），有互動才算連續天數，經驗值走 `economy.service`。揭曉卡列出破綻或可信的地方、話術、「我的手機」藏的線索有沒有看到。
+- **財產介面**：`economy/service.py` 的 `asset_snapshot()`、`take_cash()`、`take_property()`、`restore_property()`（最小版，放置經營重做時對齊）。
+- **推播**：PWA Web Push（`inbox/push.py`，VAPID 金鑰沒設就不推），service worker 用 `public/push-sw.js`（`vite.config.ts` 的 `importScripts`）。背景程式 `python -m app.inbox.worker --watch`（正式環境 `deploy/compose.prod.yml` 的 `inbox-worker`）到時間送達並推播。產生金鑰：`cd backend && uv run python -m app.inbox.push --gen-keys`。本機與管理員可用 `POST /inbox/trigger` 馬上來一則。
+
 ### 日常卡片流（2026-11 改版）— 一次一張卡、間隔重複，一樣無 AI
 
 `backend/app/cards/`、`api/routes/cards.py`，前端 `/learn`（`components/cards/`）。會逐步取代滑卡、訊息判讀、每日訓練。
