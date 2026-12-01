@@ -255,7 +255,7 @@ services:
 
   rest:
     container_name: supabase-rest
-    image: postgrest/postgrest:v14.12
+    image: postgrest/postgrest:v14.18
     restart: unless-stopped
     depends_on:
       db:
@@ -441,7 +441,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.74.0
+    image: supabase/edge-runtime:v1.80.0
     restart: unless-stopped
     volumes:
       - ./volumes/functions:/home/deno/functions:z
