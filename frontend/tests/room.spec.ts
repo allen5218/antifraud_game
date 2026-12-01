@@ -44,7 +44,7 @@ test.describe("房間首頁", () => {
 
     await closeMascotGuide(page)
     await page.getByTestId("hotspot-phone").click()
-    await expect(page).toHaveURL(/\/scenarios/)
+    await expect(page).toHaveURL(/\/messages/)
     await page.getByRole("link", { name: "回首頁" }).click()
     await expect(page.getByTestId("home-hero")).toBeVisible()
   })

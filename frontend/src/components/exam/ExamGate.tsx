@@ -20,7 +20,7 @@ export function ExamGate({ gate }: { gate: Gate }) {
         <div className="mt-3 flex flex-wrap gap-3 text-sm text-primary">
           <Link to="/quick/swipe">練滑卡</Link>
           <Link to="/quick/quiz">練訊息判讀</Link>
-          <Link to="/scenarios">練情境對抗</Link>
+          <Link to="/messages">看訊息</Link>
         </div>
       )}
     </section>

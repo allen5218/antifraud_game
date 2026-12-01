@@ -22,6 +22,8 @@ dependencies = [
     "pydantic-ai>=1.74",
     "sse-starlette>=2.0.0",
     "pydantic-ai-skills>=0.10.1",
+    "pywebpush>=2.5.0",
+    "pyyaml>=6.0.3",
 ]
 
 [dependency-groups]
@@ -31,6 +33,7 @@ dev = [
     "ruff<1.0.0,>=0.2.2",
     "prek>=0.2.24,<1.0.0",
     "coverage<8.0.0,>=7.4.3",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [build-system]

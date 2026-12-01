@@ -17,7 +17,7 @@ const items: MenuItem[] = [
     label: "情境對抗",
     status: "還有 2 人沒聊",
     done: false,
-    to: "/scenarios",
+    to: "/messages",
   },
   {
     id: "calendar",
@@ -37,7 +37,7 @@ test("桌機側欄列出和房間選單同一份清單，連到同一頁並寫�
   })
   render(<RouterProvider router={router} />)
   const phone = await screen.findByRole("link", { name: /情境對抗/ })
-  expect(phone.getAttribute("href")).toBe("/scenarios")
+  expect(phone.getAttribute("href")).toBe("/messages")
   expect(phone.textContent).toContain("還有 2 人沒聊")
   const daily = screen.getByRole("link", { name: /每日訓練/ })
   expect(daily.className).toContain("opacity-60")

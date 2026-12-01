@@ -51,7 +51,7 @@ const PRELOAD_ROUTES = [
   "/me",
   "/shop",
   "/room",
-  "/scenarios",
+  "/messages",
   "/quick/swipe",
   "/quick/quiz",
   "/daily",

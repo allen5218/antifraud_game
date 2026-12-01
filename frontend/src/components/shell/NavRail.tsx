@@ -1,6 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router"
 import { menuItems } from "@/components/room/logic"
 import { useHomeSummary } from "@/hooks/useHomeSummary"
+import { useInboxUnread } from "@/hooks/useInbox"
 import { RailMenu } from "./RailMenu"
 import { isTabActive, TABS } from "./tabs"
 
@@ -14,6 +15,8 @@ import { isTabActive, TABS } from "./tabs"
 export function NavRail() {
   const { pathname } = useLocation()
   const { data } = useHomeSummary()
+  // 遊戲開著時每分鐘問一次：送達時間到的訊息會出現，分頁上有紅色數字
+  const { data: inbox } = useInboxUnread()
   return (
     <nav
       aria-label="主導覽"
@@ -35,7 +38,12 @@ export function NavRail() {
             }`}
           >
             <Icon aria-hidden className="size-4.5" />
-            <span>{t.label}</span>
+            <span className="flex-1">{t.label}</span>
+            {t.to === "/messages" && (inbox?.unread ?? 0) > 0 && (
+              <span className="min-w-5 rounded-full bg-scam px-1.5 text-center text-xs font-bold leading-5 text-white">
+                {inbox?.unread}
+              </span>
+            )}
           </Link>
         )
       })}

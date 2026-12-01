@@ -87,7 +87,7 @@ test("列出四項任務，完成的打勾，寫出進度", async () => {
   expect(swipe.getAttribute("data-done")).toBe("true")
   expect(
     screen
-      .getByRole("link", { name: /和 AI 角色聊一場/ })
+      .getByRole("link", { name: /處理一則訊息/ })
       .getAttribute("data-done"),
   ).toBe("false")
   expect(screen.getByRole("link", { name: /去購物看看/ })).toBeTruthy()

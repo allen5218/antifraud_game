@@ -219,7 +219,7 @@ describe("menuItems", () => {
     ])
     expect(items.map((item) => item.label)).toEqual([
       "卡片練習",
-      "情境對抗",
+      "訊息",
       "滑卡訓練",
       "訊息判讀",
       "每日訓練",
@@ -231,7 +231,7 @@ describe("menuItems", () => {
     ])
     expect(items.find((item) => item.id === "progression")?.to).toBe("/room")
     expect(items.find((item) => item.id === "calendar")?.done).toBe(true)
-    expect(items.find((item) => item.id === "phone")?.to).toBe("/scenarios")
+    expect(items.find((item) => item.id === "phone")?.to).toBe("/messages")
     expect(items.find((item) => item.id === "learn")?.to).toBe("/learn")
   })
 })
@@ -486,7 +486,7 @@ describe("班級作業", () => {
 describe("桌機滑鼠移到家具的提示", () => {
   it("寫出物件、模式與目前狀態，和選單同一份狀態", () => {
     const hints = roomHints(summary({ inbox_pending: 2 }))
-    expect(hints.phone).toBe("手機・情境對抗：還有 2 人沒聊")
+    expect(hints.phone).toBe("手機・訊息：2 則沒看")
     expect(hints.tv).toBe("電視・滑卡訓練：可以練")
     expect(hints.letters).toBe("信件架・訊息判讀：可以練")
     expect(hints.calendar).toBe("月曆・每日訓練：等級五才解鎖")

@@ -39,10 +39,12 @@ import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
 import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 import { Route as ShellScenariosIndexRouteImport } from './routes/_shell/scenarios/index'
+import { Route as ShellMessagesIndexRouteImport } from './routes/_shell/messages/index'
 import { Route as OauthProviderCallbackRouteImport } from './routes/oauth.$provider.callback'
 import { Route as ShellScenariosScenarioIdRouteImport } from './routes/_shell/scenarios/$scenarioId'
 import { Route as ShellQuickSwipeRouteImport } from './routes/_shell/quick/swipe'
 import { Route as ShellQuickQuizRouteImport } from './routes/_shell/quick/quiz'
+import { Route as ShellMessagesEventIdRouteImport } from './routes/_shell/messages/$eventId'
 import { Route as ShellExamAttemptIdRouteImport } from './routes/_shell/exam_.$attemptId'
 import { Route as ShellClassesClassIdRouteImport } from './routes/_shell/classes_.$classId'
 import { Route as LayoutAdminCohortsRouteImport } from './routes/_layout/admin_.cohorts'
@@ -195,6 +197,11 @@ const ShellScenariosIndexRoute = ShellScenariosIndexRouteImport.update({
   path: '/scenarios/',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellMessagesIndexRoute = ShellMessagesIndexRouteImport.update({
+  id: '/messages/',
+  path: '/messages/',
+  getParentRoute: () => ShellRoute,
+} as any)
 const OauthProviderCallbackRoute = OauthProviderCallbackRouteImport.update({
   id: '/oauth/$provider/callback',
   path: '/oauth/$provider/callback',
@@ -214,6 +221,11 @@ const ShellQuickSwipeRoute = ShellQuickSwipeRouteImport.update({
 const ShellQuickQuizRoute = ShellQuickQuizRouteImport.update({
   id: '/quick/quiz',
   path: '/quick/quiz',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellMessagesEventIdRoute = ShellMessagesEventIdRouteImport.update({
+  id: '/messages/$eventId',
+  path: '/messages/$eventId',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellExamAttemptIdRoute = ShellExamAttemptIdRouteImport.update({
@@ -263,10 +275,12 @@ export interface FileRoutesByFullPath {
   '/admin/cohorts': typeof LayoutAdminCohortsRoute
   '/classes/$classId': typeof ShellClassesClassIdRoute
   '/exam/$attemptId': typeof ShellExamAttemptIdRoute
+  '/messages/$eventId': typeof ShellMessagesEventIdRoute
   '/quick/quiz': typeof ShellQuickQuizRoute
   '/quick/swipe': typeof ShellQuickSwipeRoute
   '/scenarios/$scenarioId': typeof ShellScenariosScenarioIdRoute
   '/oauth/$provider/callback': typeof OauthProviderCallbackRoute
+  '/messages/': typeof ShellMessagesIndexRoute
   '/scenarios/': typeof ShellScenariosIndexRoute
 }
 export interface FileRoutesByTo {
@@ -300,10 +314,12 @@ export interface FileRoutesByTo {
   '/admin/cohorts': typeof LayoutAdminCohortsRoute
   '/classes/$classId': typeof ShellClassesClassIdRoute
   '/exam/$attemptId': typeof ShellExamAttemptIdRoute
+  '/messages/$eventId': typeof ShellMessagesEventIdRoute
   '/quick/quiz': typeof ShellQuickQuizRoute
   '/quick/swipe': typeof ShellQuickSwipeRoute
   '/scenarios/$scenarioId': typeof ShellScenariosScenarioIdRoute
   '/oauth/$provider/callback': typeof OauthProviderCallbackRoute
+  '/messages': typeof ShellMessagesIndexRoute
   '/scenarios': typeof ShellScenariosIndexRoute
 }
 export interface FileRoutesById {
@@ -340,10 +356,12 @@ export interface FileRoutesById {
   '/_layout/admin_/cohorts': typeof LayoutAdminCohortsRoute
   '/_shell/classes_/$classId': typeof ShellClassesClassIdRoute
   '/_shell/exam_/$attemptId': typeof ShellExamAttemptIdRoute
+  '/_shell/messages/$eventId': typeof ShellMessagesEventIdRoute
   '/_shell/quick/quiz': typeof ShellQuickQuizRoute
   '/_shell/quick/swipe': typeof ShellQuickSwipeRoute
   '/_shell/scenarios/$scenarioId': typeof ShellScenariosScenarioIdRoute
   '/oauth/$provider/callback': typeof OauthProviderCallbackRoute
+  '/_shell/messages/': typeof ShellMessagesIndexRoute
   '/_shell/scenarios/': typeof ShellScenariosIndexRoute
 }
 export interface FileRouteTypes {
@@ -379,10 +397,12 @@ export interface FileRouteTypes {
     | '/admin/cohorts'
     | '/classes/$classId'
     | '/exam/$attemptId'
+    | '/messages/$eventId'
     | '/quick/quiz'
     | '/quick/swipe'
     | '/scenarios/$scenarioId'
     | '/oauth/$provider/callback'
+    | '/messages/'
     | '/scenarios/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -416,10 +436,12 @@ export interface FileRouteTypes {
     | '/admin/cohorts'
     | '/classes/$classId'
     | '/exam/$attemptId'
+    | '/messages/$eventId'
     | '/quick/quiz'
     | '/quick/swipe'
     | '/scenarios/$scenarioId'
     | '/oauth/$provider/callback'
+    | '/messages'
     | '/scenarios'
   id:
     | '__root__'
@@ -455,10 +477,12 @@ export interface FileRouteTypes {
     | '/_layout/admin_/cohorts'
     | '/_shell/classes_/$classId'
     | '/_shell/exam_/$attemptId'
+    | '/_shell/messages/$eventId'
     | '/_shell/quick/quiz'
     | '/_shell/quick/swipe'
     | '/_shell/scenarios/$scenarioId'
     | '/oauth/$provider/callback'
+    | '/_shell/messages/'
     | '/_shell/scenarios/'
   fileRoutesById: FileRoutesById
 }
@@ -689,6 +713,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellScenariosIndexRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/messages/': {
+      id: '/_shell/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof ShellMessagesIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/oauth/$provider/callback': {
       id: '/oauth/$provider/callback'
       path: '/oauth/$provider/callback'
@@ -715,6 +746,13 @@ declare module '@tanstack/react-router' {
       path: '/quick/quiz'
       fullPath: '/quick/quiz'
       preLoaderRoute: typeof ShellQuickQuizRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/messages/$eventId': {
+      id: '/_shell/messages/$eventId'
+      path: '/messages/$eventId'
+      fullPath: '/messages/$eventId'
+      preLoaderRoute: typeof ShellMessagesEventIdRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/exam_/$attemptId': {
@@ -775,9 +813,11 @@ interface ShellRouteChildren {
   ShellIndexRoute: typeof ShellIndexRoute
   ShellClassesClassIdRoute: typeof ShellClassesClassIdRoute
   ShellExamAttemptIdRoute: typeof ShellExamAttemptIdRoute
+  ShellMessagesEventIdRoute: typeof ShellMessagesEventIdRoute
   ShellQuickQuizRoute: typeof ShellQuickQuizRoute
   ShellQuickSwipeRoute: typeof ShellQuickSwipeRoute
   ShellScenariosScenarioIdRoute: typeof ShellScenariosScenarioIdRoute
+  ShellMessagesIndexRoute: typeof ShellMessagesIndexRoute
   ShellScenariosIndexRoute: typeof ShellScenariosIndexRoute
 }
 
@@ -798,9 +838,11 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellIndexRoute: ShellIndexRoute,
   ShellClassesClassIdRoute: ShellClassesClassIdRoute,
   ShellExamAttemptIdRoute: ShellExamAttemptIdRoute,
+  ShellMessagesEventIdRoute: ShellMessagesEventIdRoute,
   ShellQuickQuizRoute: ShellQuickQuizRoute,
   ShellQuickSwipeRoute: ShellQuickSwipeRoute,
   ShellScenariosScenarioIdRoute: ShellScenariosScenarioIdRoute,
+  ShellMessagesIndexRoute: ShellMessagesIndexRoute,
   ShellScenariosIndexRoute: ShellScenariosIndexRoute,
 }
 

@@ -52,6 +52,23 @@ services:
     networks:
       - supabase_default
 
+  # 訊息分頁：到時間送出訊息事件、發手機推播、結束閒置的對話。
+  # 回滾到沒有這支程式的舊版映像時會一直重啟，停法同 season-worker。
+  inbox-worker:
+    image: ${DOCKER_IMAGE_BACKEND}:${TAG-latest}
+    command: ["python", "-m", "app.inbox.worker", "--watch"]
+    restart: always
+    depends_on:
+      prestart:
+        condition: service_completed_successfully
+    env_file:
+      - .env
+    environment:
+      POSTGRES_SERVER: supavisor
+      POSTGRES_PORT: 5432
+    networks:
+      - supabase_default
+
   frontend:
     image: ${DOCKER_IMAGE_FRONTEND}:${TAG-latest}
     restart: always

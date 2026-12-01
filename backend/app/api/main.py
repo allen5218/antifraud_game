@@ -10,6 +10,7 @@ from app.api.routes import (
     estate,
     exam,
     home,
+    inbox,
     invite,
     items,
     leaderboard,
@@ -46,6 +47,7 @@ api_router.include_router(practice.router)
 api_router.include_router(score.router)
 api_router.include_router(mascot.router)
 api_router.include_router(home.router)
+api_router.include_router(inbox.router)
 api_router.include_router(onboarding.router)
 api_router.include_router(economy.router)
 api_router.include_router(estate.router)
