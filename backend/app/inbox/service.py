@@ -22,11 +22,11 @@ from app.economy.service import (
     adjust_cash,
     asset_snapshot,
     lock_user,
-    restore_property,
-    take_cash,
-    take_property,
+    recover_transfer,
     touch_streak,
+    transfer_asset,
 )
+from app.estate.service import credit, load_state
 from app.inbox import rules
 from app.inbox.agent import InboxDeps, InboxReply
 from app.inbox.config import (
@@ -303,7 +303,7 @@ def add_npc_reply(
         offer = rules.normalize_offer(
             reply.offer.action,
             amount=reply.offer.amount,
-            property_id=deps.property_id(reply.offer.property_ref),
+            property_key=deps.property_key(reply.offer.property_ref),
             allowed=script.actions,
             snapshot=asset_snapshot(session, user),
             item_sale=rules.sells_item(reply.offer.action, script.target_assets),
@@ -343,26 +343,61 @@ def press_offer(
     snapshot = asset_snapshot(session, user)
     effect = rules.action_effect(event.role, offer, snapshot, event.fraud_type)
     losses = list(event.losses)
+    # 同一張卡重送不會再轉一次（economy.transfer_asset 的防重送鍵）
+    key = f"inbox:{event.id}:{offer.id}"
     if effect.take_cash:
-        taken = take_cash(user, effect.take_cash, reason=f"inbox:{offer.action}")
-        if effect.loss and taken:
-            losses.append({"kind": "cash", "amount": taken, "at": _iso(now)})
+        if event.role == "scam":
+            record = transfer_asset(
+                session,
+                user,
+                snapshot.money.key,
+                amount=effect.take_cash,
+                reason=f"inbox:{offer.action}",
+                idempotency_key=key,
+            )
+            taken = record.amount
+            if taken:
+                losses.append(
+                    {
+                        "kind": "cash",
+                        "transfer_id": str(record.id),
+                        "amount": taken,
+                        "at": _iso(now),
+                    }
+                )
+        else:
+            # 付給真的對象（補繳、買東西、投資）不是被騙，不記轉移紀錄
+            lock_user(session, user)
+            taken = max(0, min(effect.take_cash, user.cash))
+            if taken:
+                adjust_cash(user, -taken, reason=f"inbox_pay:{offer.action}")
         if effect.gain and "paid" in effect.gain:
             effect.gain["paid"] = taken
     if effect.take_property:
-        holding = take_property(
-            session, user, effect.take_property, reason=f"inbox:{offer.action}", now=now
+        # 被騙過戶與賣給真買家都是一間房子離開玩家，用同一個經營介面轉走
+        record = transfer_asset(
+            session,
+            user,
+            effect.take_property,
+            units=1,
+            reason=f"inbox:{offer.action}" if effect.loss else "inbox_sale",
+            idempotency_key=f"{key}:property",
         )
-        if holding and effect.loss:
+        if record.units and effect.loss:
             losses.append(
                 {
                     "kind": "property",
-                    "property_id": str(holding.id),
-                    "name": holding.name,
-                    "amount": holding.value,
+                    "transfer_id": str(record.id),
+                    "asset_key": record.asset_key,
+                    "name": offer.property_name or "房子",
+                    "amount": record.value,
                     "at": _iso(now),
                 }
             )
+        if not record.units:
+            # 已經沒有能轉走的（例如中間賣掉了）：這張卡沒有成交
+            effect.deal = False
+            effect.gain = None
     event.losses = losses
     if effect.gain:
         event.gains = [*event.gains, effect.gain]
@@ -405,6 +440,19 @@ def view_place(event: InboxEvent, place: str) -> tuple[str, str]:
 # ── 結算 ──────────────────────────────────────────────
 
 
+def _pay(session: Session, user: User, amount: int, *, reason: str) -> int:
+    """正當成交的好處入帳。一般玩家照放置經營的收入入帳（算進歷來租金與信譽）；
+    年長者沒有經營，直接進存款。"""
+    if amount <= 0:
+        return 0
+    if is_elder(user.birth_year):
+        lock_user(session, user)
+        adjust_cash(user, amount, reason=reason)
+        return amount
+    state = load_state(session, user)
+    return credit(state.user, state.estate, amount, reason=reason)
+
+
 def settle(
     session: Session, event: InboxEvent, user: User, reason: str, now: datetime
 ) -> dict[str, Any]:
@@ -416,30 +464,23 @@ def settle(
     recovered_cash = 0
     recovered_props: list[str] = []
     if reason == rules.CLOSE_REPORT and event.role == "scam" and event.losses:
-        back = rules.recover(event.losses, now)
-        if back.cash:
-            adjust_cash(user, back.cash, reason="inbox_recovered")
-            recovered_cash = back.cash
-        for pid in back.property_ids:
-            if restore_property(session, user, uuid.UUID(pid)):
-                name = next(
-                    (
-                        lo.get("name")
-                        for lo in event.losses
-                        if lo.get("property_id") == pid
-                    ),
-                    "房子",
-                )
-                recovered_props.append(str(name))
+        by_transfer = {str(lo.get("transfer_id")): lo for lo in event.losses}
+        for transfer_id, ratio in rules.recovery_plan(event.losses, now):
+            back = recover_transfer(session, user, uuid.UUID(transfer_id), ratio=ratio)
+            loss = by_transfer.get(transfer_id, {})
+            if loss.get("kind") == "property":
+                if back:
+                    recovered_props.append(str(loss.get("name", "房子")))
+            else:
+                recovered_cash += back
 
     gains: list[dict[str, Any]] = []
     if event.role == "legit":
         rng = random.Random(event.id.int)
         for gain in event.gains:
             amount, note = rules.realize_gain(gain, rng)
-            if amount:
-                adjust_cash(user, amount, reason="inbox_benefit")
-            gains.append({"amount": amount, "note": note})
+            paid = _pay(session, user, amount, reason=f"inbox_{gain.get('kind')}")
+            gains.append({"amount": paid, "note": note})
 
     outcome, correct = rules.resolve(event.role, event.actions, event.losses, reason)
     xp = rules.xp_for(outcome) if correct else 0

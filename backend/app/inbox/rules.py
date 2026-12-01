@@ -14,12 +14,13 @@ from __future__ import annotations
 import math
 import random
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
+from fractions import Fraction
 from typing import Any
 
 from app.core.weakness import WEAKNESS_TAGS
-from app.economy.service import AssetSnapshot, PropertyHolding
+from app.economy.service import AssetSnapshot, PropertyAsset
 from app.inbox.config import (
     ASK_THEM_LEGIT,
     CLUES_PLACED,
@@ -34,7 +35,7 @@ from app.inbox.config import (
     REFUND_CAP_MIN,
     REFUND_CAP_RATIO,
     REFUND_DEFAULT,
-    RENT_DAYS,
+    RENT_HOURS,
     RENT_MIN,
     SECRET_DRAIN_RATIO,
     SELL_PREMIUM,
@@ -119,7 +120,8 @@ class Offer:
     action: str
     label: str
     amount: int | None = None
-    property_id: str | None = None
+    # 放置經營的財產代號 "property:<tier_id>"（一次一間）
+    property_key: str | None = None
     property_name: str | None = None
 
     def to_json(self) -> dict[str, Any]:
@@ -128,7 +130,7 @@ class Offer:
             "action": self.action,
             "label": self.label,
             "amount": self.amount,
-            "property_id": self.property_id,
+            "property_key": self.property_key,
             "property_name": self.property_name,
         }
 
@@ -139,22 +141,39 @@ class Offer:
             action=str(data["action"]),
             label=str(data["label"]),
             amount=data.get("amount"),
-            property_id=data.get("property_id"),
+            property_key=data.get("property_key"),
             property_name=data.get("property_name"),
         )
 
 
-def _eligible_properties(action: str, snapshot: AssetSnapshot) -> list[PropertyHolding]:
+def cash_of(snapshot: AssetSnapshot) -> int:
+    """一般模式的現金、年長者的存款，都是 User.cash。"""
+    return max(0, snapshot.money.value)
+
+
+def estate_properties(snapshot: AssetSnapshot) -> list[PropertyAsset]:
+    """放置經營的房產（年長者那一間房子不算，不會被租、賣、過戶）。"""
+    return [
+        p for p in snapshot.properties if p.key.startswith("property:") and p.count > 0
+    ]
+
+
+def find_property(snapshot: AssetSnapshot, key: str | None) -> PropertyAsset | None:
+    return next((p for p in estate_properties(snapshot) if p.key == key), None)
+
+
+def _eligible_properties(action: str, snapshot: AssetSnapshot) -> list[PropertyAsset]:
+    # 過戶、賣掉要有能轉走的（起家雅房不算）；出租不會失去房子，起家雅房也能租
     if action in GIVE_AWAY_PROPERTY:
-        return [p for p in snapshot.properties if not p.protected]
-    return list(snapshot.properties)
+        return [p for p in estate_properties(snapshot) if p.transferable > 0]
+    return estate_properties(snapshot)
 
 
 def normalize_offer(
     action: str,
     *,
     amount: int | None,
-    property_id: str | None,
+    property_key: str | None,
     allowed: tuple[str, ...] | frozenset[str],
     snapshot: AssetSnapshot,
     offer_id: str | None = None,
@@ -164,37 +183,38 @@ def normalize_offer(
 
     - 只能是劇本列出的動作。
     - 付款金額夾在玩家現金以內；沒現金就不出付款卡。
-    - 房子要是玩家的；過戶、賣掉不能選起始住處（指錯了就換成最值錢的那間）。
+    - 房子要是玩家有的；過戶、賣掉只能選還轉得走的（指錯了就換成最值錢的那種）。
     兩種角色同一套規則，卡片本身看不出對方是誰。
     """
     if action not in allowed or action not in ACTIONS:
         return None
     oid = offer_id or uuid.uuid4().hex[:12]
     value: int | None = None
-    holding: PropertyHolding | None = None
+    holding: PropertyAsset | None = None
+    cash = cash_of(snapshot)
     if action in PAY_ACTIONS:
-        if snapshot.cash <= 0:
+        if cash <= 0:
             return None
         asked = amount if amount and amount > 0 else None
-        value = asked or max(1, math.floor(snapshot.cash * DEFAULT_ASK_RATIO))
-        value = max(1, min(value, snapshot.cash))
+        value = asked or max(1, math.floor(cash * DEFAULT_ASK_RATIO))
+        value = max(1, min(value, cash))
     elif action == "accept_refund" or (action == "sell_property" and item_sale):
-        cap = max(REFUND_CAP_MIN, math.floor(snapshot.net_worth * REFUND_CAP_RATIO))
+        cap = max(REFUND_CAP_MIN, math.floor(snapshot.total_value * REFUND_CAP_RATIO))
         value = amount if amount and amount > 0 else REFUND_DEFAULT
         value = max(1, min(value, cap))
     elif action in PROPERTY_ACTIONS:
         eligible = _eligible_properties(action, snapshot)
         if not eligible:
             return None
-        holding = next((p for p in eligible if str(p.id) == property_id), None)
+        holding = next((p for p in eligible if p.key == property_key), None)
         if holding is None:
-            holding = max(eligible, key=lambda p: p.value)
+            holding = max(eligible, key=lambda p: p.unit_value)
     return Offer(
         id=oid,
         action=action,
         label=card_label(action, value, holding.name if holding else None),
         amount=value,
-        property_id=str(holding.id) if holding else None,
+        property_key=holding.key if holding else None,
         property_name=holding.name if holding else None,
     )
 
@@ -204,7 +224,8 @@ class ActionEffect:
     """按下一張卡之後要做的事。`take_*` 現在就做；`gain` 等結束才入帳。"""
 
     take_cash: int = 0
-    take_property: uuid.UUID | None = None
+    # 要轉走一間的財產代號 "property:<tier_id>"
+    take_property: str | None = None
     # 詐騙：這一步讓財產流到對方手上（算被騙）
     loss: bool = False
     # 正當：成交（拿到好處）
@@ -216,17 +237,17 @@ def action_effect(
     role: str, offer: Offer, snapshot: AssetSnapshot, fraud_type: str
 ) -> ActionEffect:
     """玩家按下 `offer` 的效果。付出去的錢以按下當時的現金為上限。"""
-    prop = uuid.UUID(offer.property_id) if offer.property_id else None
-    holding = snapshot.holding(prop) if prop else None
-    paid = min(offer.amount or 0, snapshot.cash)
+    holding = find_property(snapshot, offer.property_key)
+    cash = cash_of(snapshot)
+    paid = min(offer.amount or 0, cash)
     if role == "scam":
         if offer.action in PAY_ACTIONS:
             return ActionEffect(take_cash=paid, loss=True)
         if offer.action in SECRET_ACTIONS:
-            drained = math.floor(snapshot.cash * SECRET_DRAIN_RATIO)
+            drained = math.floor(cash * SECRET_DRAIN_RATIO)
             return ActionEffect(take_cash=drained, loss=True)
-        if offer.action in GIVE_AWAY_PROPERTY and holding and not holding.protected:
-            return ActionEffect(take_property=holding.id, loss=True)
+        if offer.action in GIVE_AWAY_PROPERTY and holding and holding.transferable > 0:
+            return ActionEffect(take_property=holding.key, loss=True)
         return ActionEffect()
     # 正當
     if offer.action == "transfer_cash" or (
@@ -241,24 +262,22 @@ def action_effect(
         return ActionEffect(
             take_cash=paid, deal=True, gain={"kind": "invest", "paid": paid}
         )
-    if offer.action == "sell_property" and offer.property_id is None:
+    if offer.action == "sell_property" and offer.property_key is None:
         return ActionEffect(
             deal=True, gain={"kind": "item_sale", "amount": offer.amount or 0}
         )
-    if offer.action == "sell_property" and holding and not holding.protected:
+    if offer.action == "sell_property" and holding and holding.transferable > 0:
         return ActionEffect(
-            take_property=holding.id,
+            take_property=holding.key,
             deal=True,
-            gain={"kind": "sale", "value": holding.value, "name": holding.name},
+            gain={"kind": "sale", "value": holding.unit_value, "name": holding.name},
         )
     if offer.action == "rent_out" and holding:
+        # 一間一小時的租金（照放置經營現在的產量，含翻倍與信譽）
+        per_unit = holding.income_per_hour // max(1, holding.count)
         return ActionEffect(
             deal=True,
-            gain={
-                "kind": "rent",
-                "daily_income": holding.daily_income,
-                "name": holding.name,
-            },
+            gain={"kind": "rent", "hourly": per_unit, "name": holding.name},
         )
     if offer.action == "accept_refund":
         return ActionEffect(
@@ -286,7 +305,7 @@ def realize_gain(gain: dict[str, Any], rng: random.Random) -> tuple[int, str]:
         price = round(value * (1 + SELL_PREMIUM))
         return price, f"「{gain.get('name', '房子')}」用合理價格 {money(price)} 元賣出"
     if kind == "rent":
-        rent = max(RENT_MIN, int(gain.get("daily_income", 0)) * RENT_DAYS)
+        rent = max(RENT_MIN, int(gain.get("hourly", 0)) * RENT_HOURS)
         return rent, f"「{gain.get('name', '房子')}」租出去，收到房租 {money(rent)} 元"
     if kind == "item_sale":
         amount = int(gain.get("amount", 0))
@@ -297,31 +316,34 @@ def realize_gain(gain: dict[str, Any], rng: random.Random) -> tuple[int, str]:
     return 0, ""
 
 
-def recovery_rate(elapsed: timedelta) -> float:
+def recovery_rate(elapsed: timedelta) -> Fraction:
     """被騙之後隔多久打 165，追回幾成（像警示帳戶凍結，越快越多）。"""
     for limit, rate in RECOVERY_STEPS:
         if elapsed <= limit:
             return rate
-    return 0.0
+    return Fraction(0)
 
 
-@dataclass
-class Recovery:
-    cash: int = 0
-    property_ids: list[str] = field(default_factory=list)
+def recovery_plan(
+    losses: list[dict[str, Any]], reported_at: datetime
+) -> list[tuple[str, Fraction]]:
+    """打 165 時，每一筆被轉走的財產追回幾成（交給 economy.recover_transfer）。
 
-
-def recover(losses: list[dict[str, Any]], reported_at: datetime) -> Recovery:
-    """打 165 時，依每一筆損失過了多久，算出追得回來的錢與房子。"""
-    result = Recovery()
+    錢照被騙後多久報案打折；房子過戶在凍結時限內整間擋下來，過了就拿不回來。
+    """
+    plan: list[tuple[str, Fraction]] = []
     for loss in losses:
+        transfer_id = loss.get("transfer_id")
+        if not transfer_id:
+            continue
         elapsed = reported_at - datetime.fromisoformat(loss["at"])
         if loss.get("kind") == "property":
-            if elapsed <= PROPERTY_FREEZE and loss.get("property_id"):
-                result.property_ids.append(str(loss["property_id"]))
-            continue
-        result.cash += round(int(loss.get("amount", 0)) * recovery_rate(elapsed))
-    return result
+            ratio = Fraction(1) if elapsed <= PROPERTY_FREEZE else Fraction(0)
+        else:
+            ratio = recovery_rate(elapsed)
+        if ratio > 0:
+            plan.append((str(transfer_id), ratio))
+    return plan
 
 
 def resolve(

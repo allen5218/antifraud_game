@@ -27,6 +27,8 @@ from app.inbox.rules import (
     GIVE_AWAY_PROPERTY,
     PAY_ACTIONS,
     PROPERTY_ACTIONS,
+    cash_of,
+    estate_properties,
     sells_item,
 )
 
@@ -60,15 +62,15 @@ def feasible(script: Script, snapshot: AssetSnapshot) -> bool:
     """玩家現在的財產讓這個劇本至少有一張卡能出現。"""
     for action in script.actions:
         if action in PAY_ACTIONS:
-            if snapshot.cash > 0:
+            if cash_of(snapshot) > 0:
                 return True
         elif sells_item(action, script.target_assets):
             return True
         elif action in GIVE_AWAY_PROPERTY:
-            if any(not p.protected for p in snapshot.properties):
+            if any(p.transferable > 0 for p in estate_properties(snapshot)):
                 return True
         elif action in PROPERTY_ACTIONS:
-            if snapshot.properties:
+            if estate_properties(snapshot):
                 return True
         else:
             return True

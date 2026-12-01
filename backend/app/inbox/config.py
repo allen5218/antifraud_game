@@ -1,6 +1,7 @@
 """訊息事件的數值設定（集中一處，調平衡只改這裡）。"""
 
 from datetime import timedelta
+from fractions import Fraction
 
 # ── 排程 ──────────────────────────────────────────────
 EVENTS_PER_DAY = (1, 2, 3)
@@ -41,7 +42,8 @@ DEFAULT_ASK_RATIO = 0.2
 REFUND_CAP_RATIO = 0.03
 REFUND_CAP_MIN = 2000
 REFUND_DEFAULT = 500
-RENT_DAYS = 30
+RENT_HOURS = 24
+"""租給真房客：那一間一天的租金（照放置經營現在的產量）。"""
 RENT_MIN = 500
 SELL_PREMIUM = 0.15
 """正當買家出合理價，比牌價多一點（跟急著變賣的六成比起來就是好處）。"""
@@ -52,9 +54,9 @@ INVEST_RETURN = (-0.25, 0.45)
 
 # ── 165 追回（像警示帳戶凍結）──────────────────────────
 RECOVERY_STEPS = (
-    (timedelta(minutes=10), 0.8),
-    (timedelta(minutes=30), 0.5),
-    (timedelta(hours=2), 0.2),
+    (timedelta(minutes=10), Fraction(4, 5)),
+    (timedelta(minutes=30), Fraction(1, 2)),
+    (timedelta(hours=2), Fraction(1, 5)),
 )
 """從被騙到打 165 隔多久 → 追回幾成。超過最後一段就拿不回來。"""
 PROPERTY_FREEZE = timedelta(minutes=30)

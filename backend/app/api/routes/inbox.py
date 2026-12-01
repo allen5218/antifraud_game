@@ -230,12 +230,27 @@ def read_event(
     return _detail(event)
 
 
+def _deps_released(
+    session: SessionDep, event: InboxEvent, user: CurrentUser
+) -> tuple[InboxDeps, int, int]:
+    """組 AI 要的資料後馬上 commit。
+
+    讀財產會鎖住玩家這一列並把經理的租金入帳（放置經營的 load_state），
+    不先 commit 的話，等 AI 回覆的十幾秒裡玩家的其他請求都會卡住。
+    回傳（AI 資料，版本，已回覆次數）。
+    """
+    deps = service.build_deps(session, event, user)
+    version, turns = event.version, event.player_turns
+    session.commit()
+    return deps, version, turns
+
+
 def _prepare_turn(
     session: SessionDep, user: CurrentUser, event_id: uuid.UUID
-) -> tuple[InboxEvent, InboxDeps, int]:
+) -> tuple[InboxDeps, int, int]:
     event = _owned(session, user, event_id)
     _require_open(event)
-    return event, service.build_deps(session, event, user), event.version
+    return _deps_released(session, event, user)
 
 
 def _commit_reply(
@@ -271,10 +286,10 @@ async def send_message(
 ) -> Any:
     """玩家回訊息 → AI 以人格回覆。AI 失敗回 502，不寫入、不扣回合。"""
     await run_in_threadpool(require_no_active_exam, session, current_user.id)
-    event, deps, version = await run_in_threadpool(
+    deps, version, turns = await run_in_threadpool(
         _prepare_turn, session, current_user, event_id
     )
-    if not rules.can_reply(event.player_turns):
+    if not rules.can_reply(turns):
         raise HTTPException(400, {"code": "turn_limit_reached"})
     try:
         text = check_player_text(payload.text)
@@ -326,8 +341,9 @@ async def act(
     )
     if event.player_turns > MAX_TURNS:
         return _detail(event)
-    deps = await run_in_threadpool(service.build_deps, session, event, current_user)
-    version = event.version
+    deps, version, _ = await run_in_threadpool(
+        _deps_released, session, event, current_user
+    )
     try:
         reply = await generate_reply(deps, f"（我按下了：{label}）")
         event = await run_in_threadpool(

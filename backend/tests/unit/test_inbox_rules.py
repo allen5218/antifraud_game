@@ -1,13 +1,13 @@
 """訊息事件規則層（app/inbox/rules.py、schedule.py）：免 DB。"""
 
 import random
-import uuid
 from datetime import date, datetime, timedelta, timezone
+from fractions import Fraction
 
 import pytest
 
 from app.daily.dates import TAIPEI
-from app.economy.service import AssetSnapshot, PropertyHolding
+from app.economy.service import AssetSnapshot, MoneyAsset, PropertyAsset
 from app.inbox import rules, schedule
 from app.inbox.config import (
     ASK_THEM_LEGIT,
@@ -19,19 +19,40 @@ from app.inbox.content import load_personas, load_scripts
 
 NOW = datetime(2026, 11, 27, 3, 0, tzinfo=timezone.utc)  # 台灣 11:00
 
-HOME = PropertyHolding(
-    id=uuid.uuid4(), tier_id=1, name="雅房", value=1000, daily_income=5, protected=True
+# 放置經營的財產：起家雅房一間（轉不走）、兩房公寓兩間
+HOME = PropertyAsset(
+    key="property:1",
+    name="雅房",
+    count=1,
+    unit_value=1000,
+    value=1000,
+    transferable=0,
+    income_per_hour=600,
 )
-FLAT = PropertyHolding(
-    id=uuid.uuid4(),
-    tier_id=3,
+FLAT = PropertyAsset(
+    key="property:3",
     name="兩房公寓",
-    value=25000,
-    daily_income=250,
-    protected=False,
+    count=2,
+    unit_value=460000,
+    value=860000,
+    transferable=2,
+    income_per_hour=36000,
 )
-RICH = AssetSnapshot(cash=50000, properties=(FLAT, HOME))
-POOR = AssetSnapshot(cash=0, properties=(HOME,))
+
+
+def snap(cash: int, *props: PropertyAsset, elder: bool = False) -> AssetSnapshot:
+    money_key, name = ("savings", "存款") if elder else ("cash", "現金")
+    return AssetSnapshot(
+        elder_mode=elder,
+        money=MoneyAsset(money_key, name, cash),
+        properties=list(props),
+        total_value=cash + sum(p.value for p in props),
+        income_per_hour=sum(p.income_per_hour for p in props),
+    )
+
+
+RICH = snap(50000, FLAT, HOME)
+POOR = snap(0, HOME)
 ALL = tuple(rules.ACTIONS)
 
 
@@ -39,7 +60,7 @@ def offer(action: str, snapshot: AssetSnapshot = RICH, **kw: object) -> rules.Of
     result = rules.normalize_offer(
         action,
         amount=kw.get("amount"),  # type: ignore[arg-type]
-        property_id=kw.get("property_id"),  # type: ignore[arg-type]
+        property_key=kw.get("property_key"),  # type: ignore[arg-type]
         allowed=ALL,
         snapshot=snapshot,
     )
@@ -55,7 +76,7 @@ def test_offer_must_be_allowed_by_script() -> None:
         rules.normalize_offer(
             "give_otp",
             amount=None,
-            property_id=None,
+            property_key=None,
             allowed=("transfer_cash",),
             snapshot=RICH,
         )
@@ -72,20 +93,20 @@ def test_pay_amount_capped_by_cash() -> None:
 def test_no_pay_card_without_cash() -> None:
     assert (
         rules.normalize_offer(
-            "transfer_cash", amount=100, property_id=None, allowed=ALL, snapshot=POOR
+            "transfer_cash", amount=100, property_key=None, allowed=ALL, snapshot=POOR
         )
         is None
     )
 
 
 def test_starter_home_never_offered_for_transfer() -> None:
-    o = offer("transfer_property", property_id=str(HOME.id))
-    assert o.property_id == str(FLAT.id)
+    o = offer("transfer_property", property_key=HOME.key)
+    assert o.property_key == FLAT.key
     assert (
         rules.normalize_offer(
             "transfer_property",
             amount=None,
-            property_id=str(HOME.id),
+            property_key=HOME.key,
             allowed=ALL,
             snapshot=POOR,
         )
@@ -94,8 +115,8 @@ def test_starter_home_never_offered_for_transfer() -> None:
 
 
 def test_starter_home_can_be_rented() -> None:
-    o = offer("rent_out", snapshot=POOR, property_id=str(HOME.id))
-    assert o.property_id == str(HOME.id)
+    o = offer("rent_out", snapshot=POOR, property_key=HOME.key)
+    assert o.property_key == HOME.key
     assert o.label == "把「雅房」租給對方"
 
 
@@ -123,7 +144,7 @@ def test_scam_otp_drains_account() -> None:
 
 def test_scam_property_transfer_takes_the_house() -> None:
     effect = rules.action_effect("scam", offer("transfer_property"), RICH, "investment")
-    assert effect.take_property == FLAT.id and effect.loss
+    assert effect.take_property == FLAT.key and effect.loss
 
 
 def test_scam_link_click_takes_nothing_yet() -> None:
@@ -149,9 +170,9 @@ def test_legit_and_scam_payments_look_the_same_at_press_time() -> None:
 
 def test_legit_sale_hands_over_house_now_and_pays_later() -> None:
     effect = rules.action_effect("legit", offer("sell_property"), RICH, "fake-sale")
-    assert effect.take_property == FLAT.id and effect.take_cash == 0
+    assert effect.take_property == FLAT.key and effect.take_cash == 0
     amount, note = rules.realize_gain(effect.gain or {}, random.Random(1))
-    assert amount > FLAT.value and "兩房公寓" in note
+    assert amount > FLAT.unit_value and "兩房公寓" in note
 
 
 def test_investment_return_goes_up_or_down() -> None:
@@ -166,31 +187,35 @@ def test_investment_return_goes_up_or_down() -> None:
 # ── 165 追回 ──
 
 
-def loss(minutes_ago: int, amount: int = 10000) -> dict[str, object]:
+def loss(minutes_ago: int, kind: str = "cash", tid: str = "t1") -> dict[str, object]:
     return {
-        "kind": "cash",
-        "amount": amount,
+        "kind": kind,
+        "transfer_id": tid,
+        "amount": 10000,
         "at": (NOW - timedelta(minutes=minutes_ago)).isoformat(),
     }
 
 
 def test_faster_report_recovers_more() -> None:
-    quick = rules.recover([loss(5)], NOW).cash
-    slow = rules.recover([loss(60)], NOW).cash
-    late = rules.recover([loss(60 * 5)], NOW).cash
-    assert quick > slow > late == 0
+    def ratio(minutes: int) -> Fraction:
+        plan = rules.recovery_plan([loss(minutes)], NOW)
+        return plan[0][1] if plan else Fraction(0)
+
+    assert ratio(5) > ratio(20) > ratio(60) > ratio(60 * 5) == 0
+    assert ratio(5) == Fraction(4, 5)
 
 
 def test_property_frozen_only_if_reported_in_time() -> None:
-    prop = {
-        "kind": "property",
-        "property_id": str(FLAT.id),
-        "amount": FLAT.value,
-        "at": (NOW - timedelta(minutes=10)).isoformat(),
-    }
-    assert rules.recover([prop], NOW).property_ids == [str(FLAT.id)]
-    prop["at"] = (NOW - timedelta(hours=3)).isoformat()
-    assert rules.recover([prop], NOW).property_ids == []
+    assert rules.recovery_plan([loss(10, "property", "p1")], NOW) == [
+        ("p1", Fraction(1))
+    ]
+    assert rules.recovery_plan([loss(180, "property", "p1")], NOW) == []
+
+
+def test_losses_without_transfer_record_are_skipped() -> None:
+    entry = loss(1)
+    entry.pop("transfer_id")
+    assert rules.recovery_plan([entry], NOW) == []
 
 
 # ── 結局 ──
@@ -340,12 +365,12 @@ def test_selling_an_item_is_not_selling_a_house() -> None:
     o = rules.normalize_offer(
         "sell_property",
         amount=1500,
-        property_id=None,
+        property_key=None,
         allowed=ALL,
         snapshot=POOR,
         item_sale=True,
     )
-    assert o is not None and o.property_id is None
+    assert o is not None and o.property_key is None
     assert o.label == "把東西賣給對方，收 1,500 元"
     effect = rules.action_effect("legit", o, POOR, "fake-sale")
     assert effect.take_property is None and effect.deal
@@ -362,3 +387,34 @@ def test_amounts_are_rounded_not_truncated() -> None:
         rules.realize_gain({"kind": "sale", "value": 25000}, random.Random(1))[0]
         == 28750
     )
+
+
+def test_rent_follows_estate_income() -> None:
+    effect = rules.action_effect("legit", offer("rent_out"), RICH, "other")
+    # 兩房公寓兩間每小時 36,000，一間一天的租金
+    assert effect.gain == {"kind": "rent", "hourly": 18000, "name": "兩房公寓"}
+    assert rules.realize_gain(effect.gain, random.Random(1))[0] == 18000 * 24
+
+
+def test_elder_home_never_offered() -> None:
+    elder_home = PropertyAsset(
+        key="home",
+        name="我的厝",
+        count=1,
+        unit_value=3_000_000,
+        value=3_000_000,
+        transferable=0,
+        income_per_hour=0,
+    )
+    elder = snap(20000, elder_home, elder=True)
+    for action in ("transfer_property", "sell_property", "rent_out"):
+        assert (
+            rules.normalize_offer(
+                action, amount=None, property_key="home", allowed=ALL, snapshot=elder
+            )
+            is None
+        )
+    pay = rules.normalize_offer(
+        "transfer_cash", amount=5000, property_key=None, allowed=ALL, snapshot=elder
+    )
+    assert pay is not None and pay.amount == 5000

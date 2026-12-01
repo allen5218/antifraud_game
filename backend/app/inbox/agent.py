@@ -22,10 +22,10 @@ from pydantic_ai.models.fallback import FallbackModel
 from pydantic_ai.models.google import GoogleModelSettings
 
 from app.core.config import settings
-from app.economy.service import AssetSnapshot, PropertyHolding
+from app.economy.service import AssetSnapshot, PropertyAsset
 from app.inbox.config import MAX_TURNS
 from app.inbox.content import Persona, Script
-from app.inbox.rules import money, sells_item
+from app.inbox.rules import cash_of, estate_properties, money, sells_item
 
 # 自曝身分、網址、帳號、毒品色情等檢查和舊版情境對抗共用同一套
 from app.scenario.agent import _text_reveals_identity
@@ -98,31 +98,41 @@ class InboxDeps:
     rewrite_reminder: str = ""
 
     @property
-    def property_refs(self) -> dict[str, PropertyHolding]:
-        return {f"P{i + 1}": p for i, p in enumerate(self.snapshot.properties)}
+    def property_refs(self) -> dict[str, PropertyAsset]:
+        return {f"P{i + 1}": p for i, p in enumerate(estate_properties(self.snapshot))}
 
-    def property_id(self, ref: str | None) -> str | None:
+    def property_key(self, ref: str | None) -> str | None:
+        """AI 用的 P1、P2 換回放置經營的財產代號。"""
         holding = self.property_refs.get((ref or "").strip().upper())
-        return str(holding.id) if holding else None
+        return holding.key if holding else None
 
 
 def assets_view(deps: InboxDeps) -> dict[str, Any]:
     """工具函式回給 AI 的財產快照（唯讀）。"""
+    snap = deps.snapshot
+    cash = cash_of(snap)
     return {
         "player_name": deps.player_name or "（沒有提供，稱呼用「您」）",
-        "cash": deps.snapshot.cash,
-        "cash_text": f"{money(deps.snapshot.cash)} 元（現金和存款都在這裡）",
+        "money_name": snap.money.name,
+        "cash": cash,
+        "cash_text": f"{snap.money.name} {money(cash)} 元",
         "properties": [
             {
                 "ref": ref,
                 "name": p.name,
-                "value": p.value,
-                "daily_income": p.daily_income,
-                "can_give_away": not p.protected,
-                "note": "玩家自己住的地方，不能要過戶或買走" if p.protected else "",
+                "count": p.count,
+                "unit_value": p.unit_value,
+                "income_per_hour": p.income_per_hour,
+                "can_give_away": p.transferable,
+                "note": (
+                    "有一間是玩家起家住的，不能要過戶或買走"
+                    if p.transferable < p.count
+                    else ""
+                ),
             }
             for ref, p in deps.property_refs.items()
         ],
+        "income_per_hour": snap.income_per_hour,
         "others": "一張金融卡、一張信用卡、網路銀行帳戶、手機門號",
     }
 
@@ -234,16 +244,16 @@ def create_inbox_agent() -> Agent[InboxDeps, InboxReply]:
 
 # 玩家
 每次回覆前先呼叫 view_player_assets 看玩家的名字和財產。這是遊戲裡的世界：
-房子值多少、玩家有多少錢，一律照工具給的數字講（例如兩房公寓 value 是 25000，就說兩萬五千元左右），
+房子值多少、玩家有多少錢，一律照工具給的數字講（一間值多少看 unit_value，玩家有幾間看 count），
 不要用現實的房價或行情。劇本台詞與你第一句裡的金額、房子、地址只是例子，之後一律換成玩家實際有的
-（例如玩家有兩房公寓，就盯上那間），要的錢不能超過玩家的現金。
+（例如玩家有兩房公寓，就盯上那間），要的錢不能超過玩家手上的錢（cash，一般叫現金、長輩叫存款）。
 稱呼玩家只用名字本身或「你／您」，名字後面不要加先生、小姐、哥、姐，也不要用其他會假設性別的詞。
 
 # 你可以丟給玩家按的動作卡（offer）
 {allowed}
 規則：只有這一則你真的在請玩家做這件事時才填 offer，一次最多一張；action 只能用上面的代碼；
 要錢的卡填 amount（新台幣元，不超過玩家現金）；跟房子有關的卡填 property_ref（工具給的代號，
-can_give_away 為 false 的不能要過戶或買走）。卡片上的字由系統產生，你不用寫。
+can_give_away 是還能要過戶或買走幾間，0 就不能要）。一次只要一間。卡片上的字由系統產生，你不用寫。
 玩家畫面上已經有的卡：
 {offers}
 

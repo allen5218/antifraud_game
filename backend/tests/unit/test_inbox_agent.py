@@ -1,24 +1,36 @@
 """訊息事件的 AI（app/inbox/agent.py）：用 TestModel，不連網、不用金鑰。"""
 
-import uuid
-
 import pytest
 from pydantic_ai.models.test import TestModel
 
-from app.economy.service import AssetSnapshot, PropertyHolding
+from app.economy.service import AssetSnapshot, MoneyAsset, PropertyAsset
 from app.inbox import agent as inbox_agent
 from app.inbox.content import get_persona, get_script, load_personas
 
-FLAT = PropertyHolding(
-    id=uuid.uuid4(),
-    tier_id=3,
+FLAT = PropertyAsset(
+    key="property:3",
     name="兩房公寓",
-    value=25000,
-    daily_income=250,
-    protected=False,
+    count=1,
+    unit_value=400000,
+    value=400000,
+    transferable=1,
+    income_per_hour=18000,
 )
-HOME = PropertyHolding(
-    id=uuid.uuid4(), tier_id=1, name="雅房", value=1000, daily_income=5, protected=True
+HOME = PropertyAsset(
+    key="property:1",
+    name="雅房",
+    count=1,
+    unit_value=1000,
+    value=1000,
+    transferable=0,
+    income_per_hour=600,
+)
+SNAPSHOT = AssetSnapshot(
+    elder_mode=False,
+    money=MoneyAsset("cash", "現金", 42000),
+    properties=[FLAT, HOME],
+    total_value=443000,
+    income_per_hour=18600,
 )
 
 
@@ -27,7 +39,7 @@ def deps(script_key: str = "scam-atm-001") -> inbox_agent.InboxDeps:
         script=get_script(script_key),
         persona=get_persona(next(iter(load_personas()))),
         player_name="小明",
-        snapshot=AssetSnapshot(cash=42000, properties=(FLAT, HOME)),
+        snapshot=SNAPSHOT,
         history=[{"role": "npc", "messages": ["您好"]}],
         player_turns=0,
     )
@@ -38,16 +50,26 @@ def test_assets_view_is_read_only_snapshot_with_refs() -> None:
     assert view["player_name"] == "小明"
     assert view["cash"] == 42000
     assert [p["ref"] for p in view["properties"]] == ["P1", "P2"]
-    assert view["properties"][1]["can_give_away"] is False
-    # 只有名字和財產，沒有 email、id 這類平台資訊
-    assert "id" not in view["properties"][0]
-    assert set(view) == {"player_name", "cash", "cash_text", "properties", "others"}
+    assert view["money_name"] == "現金"
+    assert view["properties"][0]["can_give_away"] == 1
+    assert view["properties"][1]["can_give_away"] == 0
+    # 只有名字和財產，沒有 email、id、財產代號這類平台資訊
+    assert "key" not in view["properties"][0]
+    assert set(view) == {
+        "player_name",
+        "money_name",
+        "cash",
+        "cash_text",
+        "properties",
+        "income_per_hour",
+        "others",
+    }
 
 
 def test_property_ref_maps_back_to_id() -> None:
     d = deps()
-    assert d.property_id("p1") == str(FLAT.id)
-    assert d.property_id("P9") is None
+    assert d.property_key("p1") == "property:3"
+    assert d.property_key("P9") is None
 
 
 @pytest.mark.anyio

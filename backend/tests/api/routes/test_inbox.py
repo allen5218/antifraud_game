@@ -11,6 +11,8 @@ from sqlmodel import Session, select
 
 from app import crud
 from app.core.config import settings
+from app.economy.service import asset_snapshot
+from app.estate.models import AssetTransfer, EstateIndustry
 from app.inbox.agent import InboxOffer, InboxReply
 from app.inbox.models import InboxEvent, PushSubscription
 from app.models import PracticeAnswer, User, UserCreate
@@ -295,3 +297,84 @@ def test_push_subscription_roundtrip(
         select(PushSubscription).where(PushSubscription.user_id == user.id)
     ).all()
     assert client.get(f"{API}/inbox/push/key", headers=headers).status_code == 200
+
+
+def _give_suite(db: Session, user: User) -> None:
+    """放置經營：起家雅房之外再給一間套房（tier 2，可以被轉走）。"""
+    fresh = db.get(User, user.id)
+    assert fresh is not None
+    asset_snapshot(db, fresh)  # 第一次碰經營會建好產業列
+    row = db.get(EstateIndustry, (user.id, 2))
+    assert row is not None
+    row.owned = 1
+    db.add(row)
+    db.commit()
+
+
+def _owned(db: Session, user: User, tier: int) -> int:
+    db.expire_all()
+    row = db.get(EstateIndustry, (user.id, tier))
+    return row.owned if row else 0
+
+
+def test_house_transfer_frozen_by_quick_165(
+    client: TestClient,
+    db: Session,
+    player: tuple[dict[str, str], User],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers, user = player
+    _give_suite(db, user)
+    eid = _trigger(client, headers, "scam-investment-004")
+    monkeypatch.setattr(
+        "app.api.routes.inbox.generate_reply",
+        _reply({"action": "transfer_property", "property_ref": "P1"}),
+    )
+    r = client.post(f"{API}/inbox/{eid}/message", headers=headers, json={"text": "好"})
+    offer = r.json()["offers"][0]
+    assert offer["label"] == "把「套房」過戶給對方"
+    client.post(
+        f"{API}/inbox/{eid}/act", headers=headers, json={"offer_id": offer["id"]}
+    )
+    assert _owned(db, user, 2) == 0
+    assert _owned(db, user, 1) == 1  # 起家雅房不會被拿走
+    transfers = db.exec(
+        select(AssetTransfer).where(AssetTransfer.user_id == user.id)
+    ).all()
+    assert [(t.asset_key, t.units) for t in transfers] == [("property:2", 1)]
+
+    result = client.post(f"{API}/inbox/{eid}/report", headers=headers).json()["result"]
+    assert result["lost_properties"] == ["套房"]
+    assert result["recovered_properties"] == ["套房"]
+    assert _owned(db, user, 2) == 1
+
+
+def test_legit_house_sale_pays_fair_price_at_close(
+    client: TestClient,
+    db: Session,
+    player: tuple[dict[str, str], User],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    headers, user = player
+    _give_suite(db, user)
+    eid = _trigger(client, headers, "legit-other-002")
+    monkeypatch.setattr(
+        "app.api.routes.inbox.generate_reply",
+        _reply({"action": "sell_property", "property_ref": "P1"}),
+    )
+    r = client.post(
+        f"{API}/inbox/{eid}/message", headers=headers, json={"text": "可以"}
+    )
+    offer = r.json()["offers"][0]
+    assert offer["label"] == "把「套房」賣給對方"
+    before = _cash(db, user)
+    client.post(
+        f"{API}/inbox/{eid}/act", headers=headers, json={"offer_id": offer["id"]}
+    )
+    assert _owned(db, user, 2) == 0
+    assert _cash(db, user) == before  # 錢等結束才入帳
+    result = client.post(f"{API}/inbox/{eid}/block", headers=headers).json()["result"]
+    assert result["outcome"] == "deal"
+    paid = result["gains"][0]["amount"]
+    assert paid > 20000  # 套房一間 2 萬，合理價再多一成五
+    assert _cash(db, user) == before + paid

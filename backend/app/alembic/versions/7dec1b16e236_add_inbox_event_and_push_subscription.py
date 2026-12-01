@@ -1,7 +1,7 @@
 """訊息分頁（新版情境對抗）：訊息事件與手機推播訂閱。
 
 Revision ID: 7dec1b16e236
-Revises: e27b2e63487a
+Revises: c000d14c68e7
 Create Date: 2026-11-27 13:58:02.181868
 
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "7dec1b16e236"
-down_revision = "e27b2e63487a"
+down_revision = "c000d14c68e7"
 branch_labels = None
 depends_on = None
 
