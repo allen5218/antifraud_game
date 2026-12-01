@@ -78,10 +78,11 @@ function Bubbles({
   typing: boolean
 }) {
   const end = useRef<HTMLDivElement>(null)
-  const size = history.length + (typing ? 1 : 0)
+  // 自己的訊息先畫上去、對方回覆再換掉「輸入中」時，則數可能一樣，所以兩個都看
+  const count = history.length
   useEffect(() => {
-    if (size > 0) end.current?.scrollIntoView({ block: "end" })
-  }, [size])
+    if (count > 0 || typing) end.current?.scrollIntoView({ block: "end" })
+  }, [count, typing])
   const nodes: ReactNode[] = []
   let shownDay = ""
   history.forEach((entry, i) => {
