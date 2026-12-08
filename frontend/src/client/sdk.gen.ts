@@ -3,7 +3,7 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { AdminCohortsListCohortsResponse, AdminCohortsCreateCohortData, AdminCohortsCreateCohortResponse, AdminCohortsUpdateCohortData, AdminCohortsUpdateCohortResponse, AdminCohortsListMembersData, AdminCohortsListMembersResponse, AdminCohortsExportCohortData, AdminCohortsExportCohortResponse, AdminCohortsCohortProgressData, AdminCohortsCohortProgressResponse, AdminCohortsExportCohortSurveyData, AdminCohortsExportCohortSurveyResponse, AdminCohortsExportCohortExamData, AdminCohortsExportCohortExamResponse, AdminCohortsMemberDetailData, AdminCohortsMemberDetailResponse, AdminCohortsAnalyticsData, AdminCohortsAnalyticsResponse, AdminTeachersListTeachersData, AdminTeachersListTeachersResponse, AdminTeachersChangeTeacherData, AdminTeachersChangeTeacherResponse, BadgesOwnBadgesResponse, BadgesUpdateBadgeData, BadgesUpdateBadgeResponse, BadgesPublicBadgeData, BadgesPublicBadgeResponse, CardsCardSummaryResponse, CardsStartRoundData, CardsStartRoundResponse, CardsAnswerCardData, CardsAnswerCardResponse, CardsCompleteRoundData, CardsCompleteRoundResponse, ClassesReadMyClassesResponse, ClassesJoinClassData, ClassesJoinClassResponse, ClassesClaimMembershipData, ClassesClaimMembershipResponse, ClassesListClassesResponse, ClassesCreateClassData, ClassesCreateClassResponse, ClassesUpdateClassData, ClassesUpdateClassResponse, ClassesListMembersData, ClassesListMembersResponse, ClassesUpdateMemberData, ClassesUpdateMemberResponse, ClassesRemoveMemberData, ClassesRemoveMemberResponse, ClassesReadMemberData, ClassesReadMemberResponse, ClassesReadOverviewData, ClassesReadOverviewResponse, ClassesExportClassData, ClassesExportClassResponse, ClassesCreateAssignmentData, ClassesCreateAssignmentResponse, ClassesUpdateAssignmentData, ClassesUpdateAssignmentResponse, ClassesDeleteAssignmentData, ClassesDeleteAssignmentResponse, CollectionsReadCollectionsResponse, CollectionsConfigureDisplayData, CollectionsConfigureDisplayResponse, DailyDailyTodayResponse, EconomyReadMeResponse, EstateReadEstateResponse, EstateBuyIndustryData, EstateBuyIndustryResponse, EstateCollectRentData, EstateCollectRentResponse, EstateBuyUpgradeCardData, EstateBuyUpgradeCardResponse, EstateAssignManagerData, EstateAssignManagerResponse, EstateMoveHouseData, EstateMoveHouseResponse, EstateLegacyReportSeenResponse, EstateEstateBoardData, EstateEstateBoardResponse, ExamReadStatusResponse, ExamStartData, ExamStartResponse, ExamActiveResponse, ExamHistoryResponse, ExamReadData, ExamReadResponse, ExamPretestData, ExamPretestResponse, ExamSwipeData, ExamSwipeResponse, ExamCardsData, ExamCardsResponse, ExamMessageData, ExamMessageResponse, ExamScenarioStartData, ExamScenarioStartResponse, ExamScenarioJudgeData, ExamScenarioJudgeResponse, ExamAbandonData, ExamAbandonResponse, HomeHomeSummaryResponse, InviteRedeemInviteData, InviteRedeemInviteResponse, InviteRedeemClassInviteData, InviteRedeemClassInviteResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LeaderboardReadLeaderboardData, LeaderboardReadLeaderboardResponse, LeaderboardUpdateNicknameData, LeaderboardUpdateNicknameResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginListProvidersResponse, LoginStartData, LoginStartResponse, LoginCallbackData, LoginCallbackResponse, MascotListMascotItemsResponse, MascotPurchaseItemData, MascotPurchaseItemResponse, MascotToggleEquipData, MascotToggleEquipResponse, MascotGetMyMascotResponse, OnboardingTourDoneResponse, OnboardingShopVisitedResponse, OnboardingClaimRewardResponse, PlayersGetPlayerShowcaseData, PlayersGetPlayerShowcaseResponse, PracticeReadProfileResponse, PretestGetPretestQuestionsResponse, PretestSubmitPretestData, PretestSubmitPretestResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProgressionGetRewardReceiptData, ProgressionGetRewardReceiptResponse, QuickSwipeDeckData, QuickSwipeDeckResponse, QuickSwipeAnswerData, QuickSwipeAnswerResponse, QuickSwipeCompleteData, QuickSwipeCompleteResponse, QuickQuizDeckData, QuickQuizDeckResponse, QuickQuizAnswerData, QuickQuizAnswerResponse, QuickQuizCompleteData, QuickQuizCompleteResponse, ScenarioInboxResponse, ScenarioCreateScenarioData, ScenarioCreateScenarioResponse, ScenarioReadScenarioData, ScenarioReadScenarioResponse, ScenarioSendMessageData, ScenarioSendMessageResponse, ScenarioJudgeScenarioData, ScenarioJudgeScenarioResponse, ScoreGetMyScoreResponse, SeasonsGetSeasonCurrentResponse, SeasonsGetBoardData, SeasonsGetBoardResponse, SeasonsGetMySeasonAwardData, SeasonsGetMySeasonAwardResponse, SeasonsTriggerCloseExpiredResponse, TeamReadBankResponse, TeamListCommentsData, TeamListCommentsResponse, TeamCreateCommentData, TeamCreateCommentResponse, TeamDeleteCommentData, TeamDeleteCommentResponse, TrialReadSurveyResponse, TrialSubmitSurveyData, TrialSubmitSurveyResponse, TrialStartSurveyResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersApplyTeacherMeData, UsersApplyTeacherMeResponse, UsersSetBirthYearMeData, UsersSetBirthYearMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { AdminCohortsListCohortsResponse, AdminCohortsCreateCohortData, AdminCohortsCreateCohortResponse, AdminCohortsUpdateCohortData, AdminCohortsUpdateCohortResponse, AdminCohortsListMembersData, AdminCohortsListMembersResponse, AdminCohortsExportCohortData, AdminCohortsExportCohortResponse, AdminCohortsCohortProgressData, AdminCohortsCohortProgressResponse, AdminCohortsExportCohortSurveyData, AdminCohortsExportCohortSurveyResponse, AdminCohortsExportCohortExamData, AdminCohortsExportCohortExamResponse, AdminCohortsMemberDetailData, AdminCohortsMemberDetailResponse, AdminCohortsAnalyticsData, AdminCohortsAnalyticsResponse, AdminTeachersListTeachersData, AdminTeachersListTeachersResponse, AdminTeachersChangeTeacherData, AdminTeachersChangeTeacherResponse, BadgesOwnBadgesResponse, BadgesUpdateBadgeData, BadgesUpdateBadgeResponse, BadgesPublicBadgeData, BadgesPublicBadgeResponse, CardsCardSummaryResponse, CardsStartRoundData, CardsStartRoundResponse, CardsAnswerCardData, CardsAnswerCardResponse, CardsCompleteRoundData, CardsCompleteRoundResponse, ClassesReadMyClassesResponse, ClassesJoinClassData, ClassesJoinClassResponse, ClassesClaimMembershipData, ClassesClaimMembershipResponse, ClassesListClassesResponse, ClassesCreateClassData, ClassesCreateClassResponse, ClassesUpdateClassData, ClassesUpdateClassResponse, ClassesListMembersData, ClassesListMembersResponse, ClassesUpdateMemberData, ClassesUpdateMemberResponse, ClassesRemoveMemberData, ClassesRemoveMemberResponse, ClassesReadMemberData, ClassesReadMemberResponse, ClassesReadOverviewData, ClassesReadOverviewResponse, ClassesExportClassData, ClassesExportClassResponse, ClassesCreateAssignmentData, ClassesCreateAssignmentResponse, ClassesUpdateAssignmentData, ClassesUpdateAssignmentResponse, ClassesDeleteAssignmentData, ClassesDeleteAssignmentResponse, CollectionsReadCollectionsResponse, CollectionsConfigureDisplayData, CollectionsConfigureDisplayResponse, DailyDailyTodayResponse, EconomyReadMeResponse, EstateReadEstateResponse, EstateBuyIndustryData, EstateBuyIndustryResponse, EstateCollectRentData, EstateCollectRentResponse, EstateBuyUpgradeCardData, EstateBuyUpgradeCardResponse, EstateAssignManagerData, EstateAssignManagerResponse, EstateMoveHouseData, EstateMoveHouseResponse, EstateLegacyReportSeenResponse, EstateEstateBoardData, EstateEstateBoardResponse, ExamReadStatusResponse, ExamStartData, ExamStartResponse, ExamActiveResponse, ExamHistoryResponse, ExamReadData, ExamReadResponse, ExamPretestData, ExamPretestResponse, ExamSwipeData, ExamSwipeResponse, ExamCardsData, ExamCardsResponse, ExamMessageData, ExamMessageResponse, ExamScenarioStartData, ExamScenarioStartResponse, ExamScenarioJudgeData, ExamScenarioJudgeResponse, ExamAbandonData, ExamAbandonResponse, HomeHomeSummaryResponse, InboxListEventsResponse, InboxUnreadResponse, InboxPushKeyResponse, InboxPushSubscribeData, InboxPushSubscribeResponse, InboxPushUnsubscribeData, InboxPushUnsubscribeResponse, InboxTriggerData, InboxTriggerResponse, InboxReadEventData, InboxReadEventResponse, InboxSendMessageData, InboxSendMessageResponse, InboxActData, InboxActResponse, InboxReportData, InboxReportResponse, InboxBlockData, InboxBlockResponse, InboxPhoneData, InboxPhoneResponse, InviteRedeemInviteData, InviteRedeemInviteResponse, InviteRedeemClassInviteData, InviteRedeemClassInviteResponse, ItemsReadItemsData, ItemsReadItemsResponse, ItemsCreateItemData, ItemsCreateItemResponse, ItemsReadItemData, ItemsReadItemResponse, ItemsUpdateItemData, ItemsUpdateItemResponse, ItemsDeleteItemData, ItemsDeleteItemResponse, LeaderboardReadLeaderboardData, LeaderboardReadLeaderboardResponse, LeaderboardUpdateNicknameData, LeaderboardUpdateNicknameResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, LoginListProvidersResponse, LoginStartData, LoginStartResponse, LoginCallbackData, LoginCallbackResponse, MascotListMascotItemsResponse, MascotPurchaseItemData, MascotPurchaseItemResponse, MascotToggleEquipData, MascotToggleEquipResponse, MascotGetMyMascotResponse, OnboardingTourDoneResponse, OnboardingShopVisitedResponse, OnboardingClaimRewardResponse, PlayersGetPlayerShowcaseData, PlayersGetPlayerShowcaseResponse, PracticeReadProfileResponse, PretestGetPretestQuestionsResponse, PretestSubmitPretestData, PretestSubmitPretestResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProgressionGetRewardReceiptData, ProgressionGetRewardReceiptResponse, QuickSwipeDeckData, QuickSwipeDeckResponse, QuickSwipeAnswerData, QuickSwipeAnswerResponse, QuickSwipeCompleteData, QuickSwipeCompleteResponse, QuickQuizDeckData, QuickQuizDeckResponse, QuickQuizAnswerData, QuickQuizAnswerResponse, QuickQuizCompleteData, QuickQuizCompleteResponse, ScenarioInboxResponse, ScenarioCreateScenarioData, ScenarioCreateScenarioResponse, ScenarioReadScenarioData, ScenarioReadScenarioResponse, ScenarioSendMessageData, ScenarioSendMessageResponse, ScenarioJudgeScenarioData, ScenarioJudgeScenarioResponse, ScoreGetMyScoreResponse, SeasonsGetSeasonCurrentResponse, SeasonsGetBoardData, SeasonsGetBoardResponse, SeasonsGetMySeasonAwardData, SeasonsGetMySeasonAwardResponse, SeasonsTriggerCloseExpiredResponse, TeamReadBankResponse, TeamListCommentsData, TeamListCommentsResponse, TeamCreateCommentData, TeamCreateCommentResponse, TeamDeleteCommentData, TeamDeleteCommentResponse, TrialReadSurveyResponse, TrialSubmitSurveyData, TrialSubmitSurveyResponse, TrialStartSurveyResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersApplyTeacherMeData, UsersApplyTeacherMeResponse, UsersSetBirthYearMeData, UsersSetBirthYearMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
 
 export class AdminCohortsService {
     /**
@@ -1161,6 +1161,240 @@ export class HomeService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/home/summary'
+        });
+    }
+}
+
+export class InboxService {
+    /**
+     * List Events
+     * 打開訊息分頁：排今天的事件、送達到期的、結束閒置的，再列出來（新到舊）。
+     * @returns InboxList Successful Response
+     * @throws ApiError
+     */
+    public static listEvents(): CancelablePromise<InboxListEventsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inbox/'
+        });
+    }
+    
+    /**
+     * Unread
+     * 分頁紅點：順便送達到期的事件（遊戲開著時不用推播也會收到）。
+     * @returns InboxUnread Successful Response
+     * @throws ApiError
+     */
+    public static unread(): CancelablePromise<InboxUnreadResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inbox/unread'
+        });
+    }
+    
+    /**
+     * Push Key
+     * @returns PushKey Successful Response
+     * @throws ApiError
+     */
+    public static pushKey(): CancelablePromise<InboxPushKeyResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inbox/push/key'
+        });
+    }
+    
+    /**
+     * Push Subscribe
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static pushSubscribe(data: InboxPushSubscribeData): CancelablePromise<InboxPushSubscribeResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/push/subscribe',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Push Unsubscribe
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static pushUnsubscribe(data: InboxPushUnsubscribeData): CancelablePromise<InboxPushUnsubscribeResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/push/unsubscribe',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Trigger
+     * 開發與展示用：馬上來一則。只有本機環境或管理員能用。
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns InboxItem Successful Response
+     * @throws ApiError
+     */
+    public static trigger(data: InboxTriggerData): CancelablePromise<InboxTriggerResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/trigger',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Event
+     * 整段對話。打開就算看過了。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @returns InboxDetail Successful Response
+     * @throws ApiError
+     */
+    public static readEvent(data: InboxReadEventData): CancelablePromise<InboxReadEventResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inbox/{event_id}',
+            path: {
+                event_id: data.eventId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Send Message
+     * 玩家回訊息 → AI 以人格回覆。AI 失敗回 502，不寫入、不扣回合。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @param data.requestBody
+     * @returns InboxDetail Successful Response
+     * @throws ApiError
+     */
+    public static sendMessage(data: InboxSendMessageData): CancelablePromise<InboxSendMessageResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/{event_id}/message',
+            path: {
+                event_id: data.eventId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Act
+     * 玩家按下動作卡：財產現在就流出（正當成交的好處等結束才入帳），對方接著回一句。
+     *
+     * 按卡一定生效；對方的回應失敗就略過，不影響已經按下的結果。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @param data.requestBody
+     * @returns InboxDetail Successful Response
+     * @throws ApiError
+     */
+    public static act(data: InboxActData): CancelablePromise<InboxActResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/{event_id}/act',
+            path: {
+                event_id: data.eventId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Report
+     * 打 165：結束對話。對方是詐騙的話，越快報追回越多（像警示帳戶凍結）。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @returns InboxDetail Successful Response
+     * @throws ApiError
+     */
+    public static report(data: InboxReportData): CancelablePromise<InboxReportResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/{event_id}/report',
+            path: {
+                event_id: data.eventId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Block
+     * 封鎖：結束對話，不報案。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @returns InboxDetail Successful Response
+     * @throws ApiError
+     */
+    public static block(data: InboxBlockData): CancelablePromise<InboxBlockResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/inbox/{event_id}/block',
+            path: {
+                event_id: data.eventId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Phone
+     * 打開「我的手機」的一個地方查證。`ask_them` 是用對方給的管道問。
+     * @param data The data for the request.
+     * @param data.eventId
+     * @param data.place
+     * @returns InboxPhoneView Successful Response
+     * @throws ApiError
+     */
+    public static phone(data: InboxPhoneData): CancelablePromise<InboxPhoneResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/inbox/{event_id}/phone/{place}',
+            path: {
+                event_id: data.eventId,
+                place: data.place
+            },
+            errors: {
+                422: 'Validation Error'
+            }
         });
     }
 }

@@ -14,7 +14,7 @@ const COLLAPSED_KEY = "starter-tasks-collapsed"
 const TASKS = [
   { key: "swipe", label: "滑一輪卡", to: "/quick/swipe" },
   { key: "quiz", label: "判讀一輪訊息", to: "/quick/quiz" },
-  { key: "scenario", label: "和 AI 角色聊一場", to: "/scenarios" },
+  { key: "scenario", label: "處理一則訊息", to: "/messages" },
   { key: "shop", label: "去購物看看", to: "/shop" },
 ] as const
 

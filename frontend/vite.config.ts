@@ -47,6 +47,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,svg}"],
+        // 訊息分頁的手機推播（push、notificationclick 事件）
+        importScripts: ["/push-sw.js"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/(api|docs)(\/|$)/],
         cleanupOutdatedCaches: true,

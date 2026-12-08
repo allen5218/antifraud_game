@@ -669,6 +669,115 @@ export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
 
+export type InboxActIn = {
+    offer_id: string;
+};
+
+export type InboxClue = {
+    place: string;
+    text: string;
+    viewed: boolean;
+};
+
+export type InboxDetail = {
+    id: string;
+    display_name: string;
+    channel: string;
+    status: string;
+    history: Array<InboxEntry>;
+    offers: Array<InboxOfferPublic>;
+    turns_left: number;
+    can_reply: boolean;
+    phone_places: Array<(string)>;
+    ask_them_label: string;
+    places_viewed: Array<(string)>;
+    result?: (InboxResult | null);
+};
+
+export type InboxEntry = {
+    role: 'npc' | 'player' | 'action';
+    messages?: Array<(string)>;
+    text?: (string | null);
+    label?: (string | null);
+    at?: (string | null);
+};
+
+export type role = 'npc' | 'player' | 'action';
+
+export type InboxGain = {
+    amount: (number | string);
+    note: string;
+};
+
+export type InboxItem = {
+    id: string;
+    display_name: string;
+    channel: string;
+    status: string;
+    preview: string;
+    last_at: (string | null);
+    unread: boolean;
+    outcome?: (string | null);
+    correct?: (boolean | null);
+};
+
+export type InboxList = {
+    items: Array<InboxItem>;
+    unread: number;
+    push_available: boolean;
+};
+
+export type InboxMessageIn = {
+    text: string;
+};
+
+export type InboxOfferPublic = {
+    id: string;
+    label: string;
+};
+
+export type InboxPhoneView = {
+    place: string;
+    title: string;
+    text: string;
+};
+
+export type InboxResult = {
+    role: 'scam' | 'legit';
+    outcome: string;
+    correct: boolean;
+    close_reason: string;
+    title: string;
+    fraud_type: string;
+    reasons: Array<(string)>;
+    tactics: Array<InboxTactic>;
+    clues: Array<InboxClue>;
+    lost_cash: (number | string);
+    lost_properties: Array<(string)>;
+    recovered_cash: (number | string);
+    recovered_properties: Array<(string)>;
+    could_recover: (number | string);
+    gains: Array<InboxGain>;
+    missed_benefit: (string | null);
+    xp: number;
+};
+
+export type role2 = 'scam' | 'legit';
+
+export type InboxTactic = {
+    tag: string;
+    label: string;
+};
+
+export type InboxTriggerIn = {
+    role?: ('scam' | 'legit' | null);
+    script_key?: (string | null);
+};
+
+export type InboxUnread = {
+    unread: number;
+};
+
 export type IndustryPublic = {
     tier_id: number;
     name: string;
@@ -998,6 +1107,24 @@ export type PrivateUserCreate = {
     full_name: string;
     is_verified?: boolean;
     birth_year?: (number | null);
+};
+
+export type PushKey = {
+    public_key: (string | null);
+};
+
+export type PushKeys = {
+    p256dh: string;
+    auth: string;
+};
+
+export type PushSubscribeIn = {
+    endpoint: string;
+    keys: PushKeys;
+};
+
+export type PushUnsubscribeIn = {
+    endpoint: string;
 };
 
 export type QuizAnswerRequest = {
@@ -2031,6 +2158,69 @@ export type ExamAbandonData = {
 export type ExamAbandonResponse = (ExamState);
 
 export type HomeHomeSummaryResponse = (HomeSummary);
+
+export type InboxListEventsResponse = (InboxList);
+
+export type InboxUnreadResponse = (InboxUnread);
+
+export type InboxPushKeyResponse = (PushKey);
+
+export type InboxPushSubscribeData = {
+    requestBody: PushSubscribeIn;
+};
+
+export type InboxPushSubscribeResponse = (Message);
+
+export type InboxPushUnsubscribeData = {
+    requestBody: PushUnsubscribeIn;
+};
+
+export type InboxPushUnsubscribeResponse = (Message);
+
+export type InboxTriggerData = {
+    requestBody: InboxTriggerIn;
+};
+
+export type InboxTriggerResponse = (InboxItem);
+
+export type InboxReadEventData = {
+    eventId: string;
+};
+
+export type InboxReadEventResponse = (InboxDetail);
+
+export type InboxSendMessageData = {
+    eventId: string;
+    requestBody: InboxMessageIn;
+};
+
+export type InboxSendMessageResponse = (InboxDetail);
+
+export type InboxActData = {
+    eventId: string;
+    requestBody: InboxActIn;
+};
+
+export type InboxActResponse = (InboxDetail);
+
+export type InboxReportData = {
+    eventId: string;
+};
+
+export type InboxReportResponse = (InboxDetail);
+
+export type InboxBlockData = {
+    eventId: string;
+};
+
+export type InboxBlockResponse = (InboxDetail);
+
+export type InboxPhoneData = {
+    eventId: string;
+    place: string;
+};
+
+export type InboxPhoneResponse = (InboxPhoneView);
 
 export type InviteRedeemInviteData = {
     token: string;

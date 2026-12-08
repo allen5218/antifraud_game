@@ -20,8 +20,8 @@ test.describe("首頁與分頁", () => {
 
     await closeMascotGuide(page)
     await page.getByTestId("hotspot-phone").click()
-    await expect(page).toHaveURL(/\/scenarios/)
-    await expect(page.getByRole("heading", { name: "情境對抗" })).toBeVisible()
+    await expect(page).toHaveURL(/\/messages/)
+    await expect(page.getByRole("heading", { name: "訊息" })).toBeVisible()
     await expect(page.getByTestId("hdr-cash")).toBeHidden()
 
     await page.getByRole("link", { name: "回首頁" }).click()

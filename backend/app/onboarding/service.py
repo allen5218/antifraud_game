@@ -12,6 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.dialects.postgresql import insert
 from sqlmodel import Session, col, select
 
+from app.inbox.service import engaged_closed
 from app.models import (
     ExamAttempt,
     PracticeAnswer,
@@ -56,7 +57,7 @@ def completed_rounds(session: Session, user_id: uuid.UUID) -> tuple[bool, bool, 
             ScenarioSession.pool == "practice",
             col(ScenarioSession.completed_at).is_not(None),
         ),
-    )
+    ) or engaged_closed(session, user_id)
     return swipe, quiz, scenario
 
 

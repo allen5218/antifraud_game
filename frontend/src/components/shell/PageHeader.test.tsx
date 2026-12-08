@@ -17,8 +17,8 @@ describe("<PageHeader />", () => {
   })
 
   it("各頁頁名", () => {
-    expect(pageTitle("/scenarios")).toBe("情境對抗")
-    expect(pageTitle("/scenarios/abc")).toBe("情境對抗")
+    expect(pageTitle("/messages")).toBe("訊息")
+    expect(pageTitle("/messages/abc")).toBe("訊息")
     expect(pageTitle("/quick/swipe")).toBe("滑卡訓練")
     expect(pageTitle("/quick/quiz")).toBe("訊息判讀")
     expect(pageTitle("/daily")).toBe("每日訓練")

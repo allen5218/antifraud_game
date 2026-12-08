@@ -11,6 +11,7 @@ from app.core.security import create_access_token
 from app.daily.dates import taipei_today
 from app.economy.service import add_xp, transfer_asset
 from app.estate.models import PlayerEstate
+from app.inbox.models import InboxEvent
 from app.models import (
     DailyChallenge,
     DailyResult,
@@ -50,6 +51,7 @@ def summary(client, player):
 def test_summary_creates_no_rows_for_new_player(client, player, db):
     tables = (
         ScenarioSession,
+        InboxEvent,
         QuizSession,
         DailyChallenge,
         UserMascotItem,
@@ -67,7 +69,7 @@ def test_summary_creates_no_rows_for_new_player(client, player, db):
             "room_stage": 1,
             "mascot_image_url": "/assets/mascot/shiba/base.webp",
             "pretest_done": False,
-            "inbox_pending": 5,
+            "inbox_pending": 0,
             "daily_unlocked": False,
             "daily_done": False,
             "exam_active_attempt_id": None,
@@ -212,39 +214,37 @@ def test_summary_retake_progress(client, player, db):
     assert body["exam_can_start"] is True
 
 
-def test_summary_counts_latest_practice_inbox_and_pretest(client, player, db):
+def test_summary_counts_unread_messages_and_pretest(client, player, db):
     user, _ = player
     now = datetime.now(timezone.utc)
 
-    def scenario(ft, status, minutes, pool="practice"):
-        return ScenarioSession(
+    def event(status, minutes, read=False):
+        return InboxEvent(
             user_id=user.id,
-            fraud_type=ft,
-            persona_role="scam",
+            day=now.date(),
+            script_key="scam-atm-001",
+            persona_key="warm-auntie",
+            role="scam",
+            fraud_type="atm",
+            channel="phone",
             display_name="測試角色",
-            avatar="investment-1",
             status=status,
-            created_at=now + timedelta(minutes=minutes),
-            pool=pool,
-            stake_loss=100,
-            reward_win=100,
-            reward_legit=50,
-            penalty_misreport=50,
+            deliver_at=now + timedelta(minutes=minutes),
+            read_at=now if read else None,
         )
 
     db.add_all(
         [
-            scenario("investment", "active", -2),
-            scenario("investment", "completed", -1),
-            scenario("shopping", "completed", -2),
-            scenario("shopping", "active", -1),
-            scenario("romance", "completed", -1, pool="exam"),
+            event("open", -5),  # 沒看過
+            event("open", -5, read=True),
+            event("scheduled", -1),  # 送達時間到了，還沒被標成送達
+            event("scheduled", 30),  # 還沒到
             PretestAttempt(user_id=user.id, weakest_type="atm"),
         ]
     )
     db.commit()
     body = summary(client, player)
-    assert body["inbox_pending"] == 4
+    assert body["inbox_pending"] == 2
     assert body["pretest_done"] is True
     assert body["focus_type"] == "atm"
     assert body["focus_label"] == "解除分期"
