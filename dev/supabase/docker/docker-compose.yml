@@ -441,7 +441,7 @@ services:
 
   functions:
     container_name: supabase-edge-functions
-    image: supabase/edge-runtime:v1.80.0
+    image: supabase/edge-runtime:v1.84.1
     restart: unless-stopped
     volumes:
       - ./volumes/functions:/home/deno/functions:z
